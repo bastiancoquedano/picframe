@@ -6,9 +6,9 @@ Rutas relativas a la raíz del repositorio. [P] indica trabajo independiente den
 
 ## Fase 1 — Preparación
 
-- [ ] T001 [P] Crear el paquete src/raceframe/core/culling/__init__.py sin importar Qt, pesos ni adaptadores de visión.
-- [ ] T002 [P] Preparar en tests/fixtures/culling.py generadores deterministas de ráfagas, tríos, observaciones oculares y lotes de 2.900 entradas sin fotos privadas.
-- [ ] T003 Registrar en docs/seleccion-validacion.md la línea base de pruebas con el entorno existente, capacidades locales y versiones disponibles. Separar pruebas omitidas de aprobadas.
+- [X] T001 [P] Crear el paquete src/raceframe/core/culling/__init__.py sin importar Qt, pesos ni adaptadores de visión.
+- [X] T002 [P] Preparar en tests/fixtures/culling.py generadores deterministas de ráfagas, tríos, observaciones oculares y lotes de 2.900 entradas sin fotos privadas.
+- [X] T003 Registrar en docs/seleccion-validacion.md la línea base de pruebas con el entorno existente, capacidades locales y versiones disponibles. Separar pruebas omitidas de aprobadas.
 
 ## Fase 2 — Base común obligatoria
 
