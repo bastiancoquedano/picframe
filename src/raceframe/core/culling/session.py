@@ -1,0 +1,26 @@
+from threading import Event
+
+from raceframe.imaging.culling_inventory import inspect
+from raceframe.imaging.discovery import discover
+
+from .models import Batch, Row
+
+
+def inventory(root, cancel=None, progress=lambda *_: None):
+    cancel = cancel or Event()
+    inv = discover(root, recursive=True)
+    batch = Batch(
+        inv.root,
+        [Row(i.relative_path, i, "pendiente") for i in inv.images],
+        warnings=list(inv.warnings),
+    )
+    for n, row in enumerate(batch.rows, 1):
+        if cancel.is_set():
+            break
+        try:
+            inspect(inv.root, row)
+        except Exception as exc:
+            row.change("error", str(exc))
+        progress(n, len(batch.rows))
+    batch.complete = not cancel.is_set()
+    return batch

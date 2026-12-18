@@ -12,12 +12,12 @@ Rutas relativas a la raíz del repositorio. [P] indica trabajo independiente den
 
 ## Fase 2 — Base común obligatoria
 
-- [ ] T004 [P] Probar en tests/unit/test_culling_invariants.py categorías exclusivas, totales, referencias directas, ciclos, registro RF-09 completo en memoria, alternativas ausentes y restauración de dependientes.
-- [ ] T005 [P] Probar en tests/integration/test_culling_inventory.py lote vacío, JPEG ilegible, EXIF rotado, nombres repetidos, huellas distintas y cancelación sin escritura. Verificar que evaluadas más pendientes suman el inventario.
-- [ ] T006 Definir en src/raceframe/core/culling/models.py lote, foto, observación, comparación, decisión, motivos, auditoría RF-09 por entrada, cuatro estados oculares y revisión según data-model.md.
-- [ ] T007 [P] Implementar en src/raceframe/imaging/culling_inventory.py inventario sobre discovery.py y loader.py, ruta relativa única, SHA-256, orden de captura con subsegundos, orientación y errores aislados.
-- [ ] T008 [P] Implementar en src/raceframe/core/culling/invariants.py RF-05 y RF-06. Rechazar ciclos, alternativas apartadas y pérdida de cobertura. Reincorporar para revisión ante dudas y conciliar totales.
-- [ ] T009 Integrar en src/raceframe/core/culling/session.py simulación sin escritura, progreso, cancelación, registro inicial y cambios según RF-09 incluso en cancelación, control de revisión y proveedor intercambiable de evidencia. Ejecutar T004 y T005.
+- [X] T004 [P] Probar en tests/unit/test_culling_invariants.py categorías exclusivas, totales, referencias directas, ciclos, registro RF-09 completo en memoria, alternativas ausentes y restauración de dependientes.
+- [X] T005 [P] Probar en tests/integration/test_culling_inventory.py lote vacío, JPEG ilegible, EXIF rotado, nombres repetidos, huellas distintas y cancelación sin escritura. Verificar que evaluadas más pendientes suman el inventario.
+- [X] T006 Definir en src/raceframe/core/culling/models.py lote, foto, observación, comparación, decisión, motivos, auditoría RF-09 por entrada, cuatro estados oculares y revisión según data-model.md.
+- [X] T007 [P] Implementar en src/raceframe/imaging/culling_inventory.py inventario sobre discovery.py y loader.py, ruta relativa única, SHA-256, orden de captura con subsegundos, orientación y errores aislados.
+- [X] T008 [P] Implementar en src/raceframe/core/culling/invariants.py RF-05 y RF-06. Rechazar ciclos, alternativas apartadas y pérdida de cobertura. Reincorporar para revisión ante dudas y conciliar totales.
+- [X] T009 Integrar en src/raceframe/core/culling/session.py simulación sin escritura, progreso, cancelación, registro inicial y cambios según RF-09 incluso en cancelación, control de revisión y proveedor intercambiable de evidencia. Ejecutar T004 y T005.
 
 **Salida obligatoria:** análisis incompleto no aprobable, originales intactos y revisión incluida por defecto.
 
