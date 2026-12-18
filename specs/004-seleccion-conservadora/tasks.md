@@ -79,8 +79,8 @@ Rutas relativas a la raíz del repositorio. [P] indica trabajo independiente den
 
 ## Fase 6 — Validación transversal y cierre
 
-- [ ] T036 [P] Documentar en docs/seleccion.md simulación, motivos, diferencias entre revisar y apartar, restauración, aprobación, exportación y recuperación ante errores.
-- [ ] T037 [P] Ejecutar Ruff, pytest y pruebas Qt según specs/004-seleccion-conservadora/quickstart.md. Registrar resultados, regresiones y omisiones en docs/seleccion-pruebas.md.
+- [X] T036 [P] Documentar en docs/seleccion.md simulación, motivos, diferencias entre revisar y apartar, restauración, aprobación, exportación y recuperación ante errores.
+- [X] T037 [P] Ejecutar Ruff, pytest y pruebas Qt según specs/004-seleccion-conservadora/quickstart.md. Registrar resultados, regresiones y omisiones en docs/seleccion-pruebas.md.
 - [ ] T038 Validar CE-07 y CE-01 a CE-04 con 30–50 JPEG privados etiquetados a ciegas y separados de la calibración. Documentar cobertura, errores por motivo, huellas y correcciones en docs/seleccion-validacion.md sin nombres ni imágenes. Repetir tras cualquier descarte incorrecto.
 - [ ] T039 Medir CE-08 según el protocolo de tres ejecuciones y CE-05 con el fotógrafo en una carrera real según specs/004-seleccion-conservadora/quickstart.md. Registrar en docs/seleccion-validacion.md equipo, volumen, memoria máxima, tiempos separados y ventas identificables excluidas. Revisar errores y repetir antes de ampliar funciones.
 
