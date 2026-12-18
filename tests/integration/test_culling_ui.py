@@ -1,0 +1,47 @@
+from raceframe.core.culling.models import Batch, Row
+from raceframe.ui.culling_view import CullingDialog
+from tests.fixtures.culling import entries
+
+
+def test_culling_ui(qtbot, tmp_path):
+    d = CullingDialog()
+    qtbot.addWidget(d)
+    b = Batch(tmp_path, [Row(n, people=[{}]) for n in entries()], True)
+    for r in b.rows[:400]:
+        r.evidence = {"match": [(0, 0, [])]}
+        r.reject(b.rows[-1], "similar")
+    d.loaded(b)
+    assert d.listing.count() == 400
+    d.recover.click()
+    assert d.listing.count() == 399
+    d.accept_batch.click()
+    assert d.copy.isEnabled() and not list(tmp_path.iterdir())
+    d.recover.click()
+    assert not d.copy.isEnabled()
+
+
+def test_culling_worker_lifecycle(qtbot, tmp_path):
+    from raceframe.core.models import Box, Detection
+    from raceframe.ui.window import MainWindow
+    from tests.fixtures.culling import burst
+
+    class Person:
+        def detect(self, image):
+            return (Detection(0, Box(5, 5, 175, 295), 0.99),)
+
+    burst(tmp_path)
+    parent = MainWindow(detector_factory=lambda *_: Person())
+    qtbot.addWidget(parent)
+    parent.set_source(tmp_path)
+    d = CullingDialog(parent)
+    qtbot.addWidget(d)
+    d.run()
+    worker = d.worker
+    d.start(None, None)
+    assert worker is d.worker
+    qtbot.waitUntil(lambda: d.worker is None, timeout=10000)
+    assert d.listing.count() == 4 and d.batch.complete
+    d.run()
+    d.cancel()
+    qtbot.waitUntil(lambda: d.worker is None, timeout=10000)
+    assert not d.batch.complete and not d.accept_batch.isEnabled()

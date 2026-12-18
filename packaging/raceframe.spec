@@ -10,6 +10,9 @@ os.environ["YOLO_OFFLINE"] = "true"
 os.environ["YOLO_AUTOINSTALL"] = "false"
 hidden = collect_submodules("ultralytics")
 package_metadata = []
+from importlib.util import find_spec
+if find_spec("Vision"):
+    package_metadata += copy_metadata("pyobjc-framework-Vision")
 for package in ("ultralytics", "torch", "torchvision", "opencv-python", "numpy", "pillow"):
     package_metadata += copy_metadata(package)
 a = Analysis(

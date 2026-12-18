@@ -64,18 +64,18 @@ Rutas relativas a la raíz del repositorio. [P] indica trabajo independiente den
 
 ### Pruebas
 
-- [ ] T027 [P] [US3] Probar en tests/unit/test_culling_approval.py restauración fija, pérdida de alternativa, revisión incluida, aprobación invalidada al editar, historial de auditoría tras restaurar, filtros sin efecto y rechazo de análisis parciales.
-- [ ] T028 [P] [US3] Probar en tests/integration/test_culling_ui.py con Qt sin pantalla el caso de 2.900 fotos, comparación, aprobación sin abrir las miniaturas, doble clic, cancelación y resultados tardíos.
-- [ ] T029 [P] [US3] Probar en tests/integration/test_culling_export.py 2.501 copias con huellas iguales, destino inválido, colisiones, archivo cambiado, fallo de alternativa o de informe, auditoría CE-07, cancelación y conservación de originales.
+- [X] T027 [P] [US3] Probar en tests/unit/test_culling_approval.py restauración fija, pérdida de alternativa, revisión incluida, aprobación invalidada al editar, historial de auditoría tras restaurar, filtros sin efecto y rechazo de análisis parciales.
+- [X] T028 [P] [US3] Probar en tests/integration/test_culling_ui.py con Qt sin pantalla el caso de 2.900 fotos, comparación, aprobación sin abrir las miniaturas, doble clic, cancelación y resultados tardíos.
+- [X] T029 [P] [US3] Probar en tests/integration/test_culling_export.py 2.501 copias con huellas iguales, destino inválido, colisiones, archivo cambiado, fallo de alternativa o de informe, auditoría CE-07, cancelación y conservación de originales.
 
 ### Implementación
 
-- [ ] T030 [P] [US3] Implementar en src/raceframe/core/culling/approval.py recuperación individual, recálculo, instantánea de revisión, identificadores y huellas, invalidación tras ediciones y revalidación antes de copiar.
-- [ ] T031 [P] [US3] Extraer de src/raceframe/export/jpeg.py la copia binaria exclusiva a src/raceframe/export/binary.py sin dependencia de Composition. Verificar el temporal contra la huella analizada antes de publicarlo y preservar el flujo anterior.
-- [ ] T032 [US3] Implementar en src/raceframe/export/culling.py RF-07 sobre directory.py. Copiar solo conservar y revisar aprobadas, impedir destinos inseguros, limpiar temporales propios y guardar informe local RF-09 según contracts/seleccion.md con resultado por entrada. Un informe fallido implica trabajo incompleto. Si falla una alternativa, marcar incompleto y reincorporar dependientes sin copiar de oficio.
-- [ ] T033 [US3] Implementar en src/raceframe/ui/culling_worker.py análisis y exportación con TaskWorker, progreso, cancelación, rechazo de revisiones obsoletas y bloqueo de trabajos simultáneos.
-- [ ] T034 [US3] Crear en src/raceframe/ui/culling_view.py filtros por motivo, miniaturas bajo demanda con caché limitada, consulta del registro RF-09, comparación de solo lectura, recuperación, totales y avisos de capacidades ausentes.
-- [ ] T035 [US3] Integrar en src/raceframe/ui/window.py la vista independiente con aprobación en un clic y exportación separada. Impedir cambios durante la copia y evitar process_folder. Ejecutar T027–T029 y comprobar que el reencuadre sigue operativo.
+- [X] T030 [P] [US3] Implementar en src/raceframe/core/culling/approval.py recuperación individual, recálculo, instantánea de revisión, identificadores y huellas, invalidación tras ediciones y revalidación antes de copiar.
+- [X] T031 [P] [US3] Extraer de src/raceframe/export/jpeg.py la copia binaria exclusiva a src/raceframe/export/binary.py sin dependencia de Composition. Verificar el temporal contra la huella analizada antes de publicarlo y preservar el flujo anterior.
+- [X] T032 [US3] Implementar en src/raceframe/export/culling.py RF-07 sobre directory.py. Copiar solo conservar y revisar aprobadas, impedir destinos inseguros, limpiar temporales propios y guardar informe local RF-09 según contracts/seleccion.md con resultado por entrada. Un informe fallido implica trabajo incompleto. Si falla una alternativa, marcar incompleto y reincorporar dependientes sin copiar de oficio.
+- [X] T033 [US3] Implementar en src/raceframe/ui/culling_worker.py análisis y exportación con TaskWorker, progreso, cancelación, rechazo de revisiones obsoletas y bloqueo de trabajos simultáneos.
+- [X] T034 [US3] Crear en src/raceframe/ui/culling_view.py filtros por motivo, miniaturas bajo demanda con caché limitada, consulta del registro RF-09, comparación de solo lectura, recuperación, totales y avisos de capacidades ausentes.
+- [X] T035 [US3] Integrar en src/raceframe/ui/window.py la vista independiente con aprobación en un clic y exportación separada. Impedir cambios durante la copia y evitar process_folder. Ejecutar T027–T029 y comprobar que el reencuadre sigue operativo.
 
 ## Fase 6 — Validación transversal y cierre
 

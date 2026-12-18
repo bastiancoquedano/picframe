@@ -149,6 +149,9 @@ class MainWindow(QMainWindow):
         brand.setObjectName("brand")
         header.addWidget(brand)
         header.addStretch()
+        self.culling_button = QPushButton("Selección de ráfagas…")
+        self.culling_button.clicked.connect(self.open_culling)
+        header.addWidget(self.culling_button)
         muted = QLabel(f"Encuadre fotográfico · Local · v{__version__}")
         muted.setObjectName("muted")
         header.addWidget(muted)
@@ -460,6 +463,16 @@ class MainWindow(QMainWindow):
             recursive=self.recursive.isChecked(),
         )
 
+    def open_culling(self):
+        from raceframe.ui.culling_view import CullingDialog
+
+        if not self.source_edit.text().strip():
+            self.pick_source()
+        if self.source_edit.text().strip():
+            dialog = CullingDialog(self)
+            dialog.exec()
+            dialog.deleteLater()
+
     def pick_source(self):
         path = QFileDialog.getExistingDirectory(self, "Elegir fotografías", self.source_edit.text())
         if path:
@@ -535,6 +548,7 @@ class MainWindow(QMainWindow):
 
     def update_controls(self):
         busy = self.worker is not None
+        self.culling_button.setEnabled(not busy)
         self.paths_panel.setEnabled(not busy)
         self.settings_panel.setEnabled(not busy)
         self.analyze_button.setEnabled(

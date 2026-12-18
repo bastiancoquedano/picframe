@@ -2,12 +2,12 @@
 
 import hashlib
 import os
-import shutil
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
 from raceframe.core.models import Box, CompositionStatus
+from raceframe.export.binary import copy_bytes
 from raceframe.export.metadata import preserve_metadata
 from raceframe.imaging.discovery import open_input
 
@@ -67,7 +67,7 @@ def export_image(root, item, loaded, composition, destination, *, quality=95, be
         with os.fdopen(fd, "wb") as output:
             if composition.status != CompositionStatus.CROPPED:
                 with open_input(root, item) as source:
-                    shutil.copyfileobj(source, output, length=1024 * 1024)
+                    copy_bytes(source, output)
                 dimensions = (width, height)
             else:
                 with loaded.image.crop(tuple(map(int, box.as_tuple()))) as cropped:

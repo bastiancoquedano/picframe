@@ -6,9 +6,9 @@ from raceframe.imaging.discovery import discover
 from .models import Batch, Row
 
 
-def inventory(root, cancel=None, progress=lambda *_: None):
+def inventory(root, cancel=None, progress=lambda *_: None, recursive=True):
     cancel = cancel or Event()
-    inv = discover(root, recursive=True)
+    inv = discover(root, recursive=recursive)
     batch = Batch(
         inv.root,
         [Row(i.relative_path, i, "pendiente") for i in inv.images],

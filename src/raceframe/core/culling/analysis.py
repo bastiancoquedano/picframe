@@ -25,10 +25,12 @@ DEFAULTS = dict(
 )
 
 
-def analyze(root, detector, cancel=None, progress=lambda *_: None, eyes=None, **options):
+def analyze(
+    root, detector, cancel=None, progress=lambda *_: None, eyes=None, recursive=True, **options
+):
     cancel = cancel or Event()
     p = {**DEFAULTS, **options}
-    batch = inventory(root, cancel, lambda i, n: progress(i, 2 * n))
+    batch = inventory(root, cancel, lambda i, n: progress(i, 2 * n), recursive=recursive)
     p["ocular"] = getattr(eyes, "version", "inactive")
     batch.parameters = p
     enabled = validated(p["ocular"], p)
