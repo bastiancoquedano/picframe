@@ -60,11 +60,11 @@ exe = EXE(
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="Picframe")
 app = BUNDLE(
     coll,
-    name="Picframe.app",
-    bundle_identifier="cl.picframe.desktop",
+    name="Picframe Rafagas.app",
+    bundle_identifier="cl.picframe.desktop.rafagas004",
     info_plist={
-        "CFBundleName": "Picframe",
-        "CFBundleDisplayName": "Picframe",
+        "CFBundleName": "Picframe Rafagas",
+        "CFBundleDisplayName": "Picframe Ráfagas",
         "CFBundleShortVersionString": "0.3.2",
         "NSHighResolutionCapable": True,
     },

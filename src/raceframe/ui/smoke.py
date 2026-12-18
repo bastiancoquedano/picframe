@@ -178,6 +178,7 @@ def run_smoke(report_path):
                 }
             )
         window = MainWindow()
+        assert not window.culling_button.isHidden()
         if not window.auto_subjects.isChecked() or window.current_config().active_categories != (
             "people",
             "animals",

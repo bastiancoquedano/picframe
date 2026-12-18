@@ -1,6 +1,6 @@
 # Selección de ráfagas · versión de prueba
 
-1. Abre Picframe, elige una carpeta de JPEG y marca «Incluir subcarpetas» solo si corresponde. Pulsa **Selección de ráfagas…** en la cabecera. Es independiente del reencuadre.
+1. Abre **Picframe Rafagas.app** y verifica que el título incluya «Prueba 004». Elige una carpeta de JPEG y marca «Incluir subcarpetas» solo si corresponde. Pulsa **Selección de ráfagas…** en la cabecera. Es independiente del reencuadre.
 2. Pulsa **Analizar en simulación**. Para evaluar los ojos, activa antes **Probar Vision · solo revisión**. El análisis usa el modelo local seleccionado. El piloto ocular requiere macOS y el puente Vision instalado o incluido en la aplicación.
 3. Revisa **Apartadas**. Compara la foto con su alternativa directa y pulsa **Recuperar foto** si quieres incluir las dos. El filtro solo cambia lo que ves. Las tomas de **Revisar** quedan incluidas. Los archivos con errores no se copian.
 4. Verifica los totales y pulsa **Aprobar lote**. Recuperar una foto invalida la aprobación. Si vuelves a analizar o cierras la ventana se pierde la selección en memoria.
@@ -8,4 +8,4 @@
 
 La detección de similitud compara regiones de personas en una ventana temporal corta. Las propuestas son experimentales. Cambios de encuadre, camisetas iguales y oclusiones pueden causar errores. Comprueba los descartes antes de aprobar. No hay reconocimiento de identidad entre pasadas. Los parpadeos propuestos solo se muestran para revisión y se incluyen en la copia hasta completar la validación independiente.
 
-Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-004 --workpath build/seleccion-004 packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
+Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/rafagas-004 --workpath build/rafagas-004 packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.

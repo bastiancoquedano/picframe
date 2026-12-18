@@ -45,3 +45,15 @@ def test_culling_worker_lifecycle(qtbot, tmp_path):
     d.cancel()
     qtbot.waitUntil(lambda: d.worker is None, timeout=10000)
     assert not d.batch.complete and not d.accept_batch.isEnabled()
+
+
+def test_culling_entry_visible(qtbot):
+    from raceframe.ui.window import MainWindow
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.show()
+    assert "Prueba 004" in window.windowTitle()
+    assert window.culling_button.isVisible()
+    assert window.culling_button.isEnabled()
+    assert "Selección de ráfagas" in window.culling_button.text()
