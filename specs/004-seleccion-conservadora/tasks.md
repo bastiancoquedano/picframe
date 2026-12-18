@@ -45,17 +45,17 @@ Rutas relativas a la raíz del repositorio. [P] indica trabajo independiente den
 
 ### Pruebas
 
-- [ ] T018 [P] [US2] Cubrir en tests/unit/test_culling_blinks.py foto única, dos momentos con ojos cerrados, misma ráfaga con saludo único, zancada diferente, reemplazo del mismo gesto, otra pasada, rostro tapado, ojos entrecerrados y alternativa abierta utilizable frente a mayor nitidez.
-- [ ] T019 [P] [US2] Cubrir en tests/unit/test_culling_groups.py trío 001–003, sustitución de un integrante, retratos separados, lentes o jockey, cierre dudoso y alternativas grupales con alguien aún parpadeando.
-- [ ] T020 [P] [US2] Probar en tests/integration/test_culling_eyes.py bloqueo sin CE-06, cambio de versión o umbral, proveedor ausente, ausencia de puntos faciales, ejecución sin red, modo CPU y que una oclusión por sí sola no cause revisión ni descarte.
+- [X] T018 [P] [US2] Cubrir en tests/unit/test_culling_blinks.py foto única, dos momentos con ojos cerrados, misma ráfaga con saludo único, zancada diferente, reemplazo del mismo gesto, otra pasada, rostro tapado, ojos entrecerrados y alternativa abierta utilizable frente a mayor nitidez.
+- [X] T019 [P] [US2] Cubrir en tests/unit/test_culling_groups.py trío 001–003, sustitución de un integrante, retratos separados, lentes o jockey, cierre dudoso y alternativas grupales con alguien aún parpadeando.
+- [X] T020 [P] [US2] Probar en tests/integration/test_culling_eyes.py bloqueo sin CE-06, cambio de versión o umbral, proveedor ausente, ausencia de puntos faciales, ejecución sin red, modo CPU y que una oclusión por sí sola no cause revisión ni descarte.
 
 ### Implementación
 
-- [ ] T021 [US2] Documentar en docs/seleccion-vision.md la prueba de viabilidad de Apple Vision, versión, licencia del puente, empaquetado, disponibilidad local y CPU. Evaluar antes de instalar o distribuir componentes. Registrar explícitamente si no es viable.
-- [ ] T022 [US2] Definir en src/raceframe/core/culling/eyes.py el contrato ocular por protagonista y un proveedor inactivo que declare la capacidad ausente sin inventar evidencia.
-- [ ] T023 [P] [US2] Implementar en src/raceframe/core/culling/blinks.py RF-04 con evidencia simulable, cierre inequívoco, mismo momento y gesto, postura, zancada y composición equivalentes salvo el parpadeo y alternativa directa con todos los rostros reconocibles, enfocados y abiertos. Proteger cambios de grupo.
+- [X] T021 [US2] Documentar en docs/seleccion-vision.md la prueba de viabilidad de Apple Vision, versión, licencia del puente, empaquetado, disponibilidad local y CPU. Evaluar antes de instalar o distribuir componentes. Registrar explícitamente si no es viable.
+- [X] T022 [US2] Definir en src/raceframe/core/culling/eyes.py el contrato ocular por protagonista y un proveedor inactivo que declare la capacidad ausente sin inventar evidencia.
+- [X] T023 [P] [US2] Implementar en src/raceframe/core/culling/blinks.py RF-04 con evidencia simulable, cierre inequívoco, mismo momento y gesto, postura, zancada y composición equivalentes salvo el parpadeo y alternativa directa con todos los rostros reconocibles, enfocados y abiertos. Proteger cambios de grupo.
 - [ ] T024 [P] [US2] Tras viabilidad positiva, implementar en src/raceframe/imaging/vision_eyes.py evaluación local de ambos ojos, escala, inclinación y oclusión. Calibrar con muestras separadas. Si falla, bloquear la activación ocular y dejar esta tarea pendiente.
-- [ ] T025 [US2] Integrar en src/raceframe/core/culling/analysis.py ambos motivos sin doble conteo ni uso de similitud para eludir las protecciones de parpadeo. Separar las pruebas con proveedor simulado de la integración real, que requiere T024 y queda limitada a simulación hasta T026. Verificar T018–T019 y repetir US1. Ejecutar T020 antes de T026 para comprobar que detecta la ausencia del bloqueo.
+- [X] T025 [US2] Integrar en src/raceframe/core/culling/analysis.py ambos motivos sin doble conteo ni uso de similitud para eludir las protecciones de parpadeo. Separar las pruebas con proveedor simulado de la integración real, que requiere T024 y queda limitada a simulación hasta T026. Verificar T018–T019 y repetir US1. Ejecutar T020 antes de T026 para comprobar que detecta la ausencia del bloqueo.
 - [ ] T026 [US2] Tras T024 y T025 real, ejecutar CE-06 y registrar en docs/seleccion-vision.md los conteos por estado y grupo. En src/raceframe/core/culling/analysis.py exigir validación satisfactoria para la versión y parámetros activos. Ante fallo o cambios, desactivar la regla y repetir con muestra independiente. Exigir T020 en verde antes de activar. No declarar RF-04 validado con simulaciones ni con el proveedor inactivo.
 
 ## Fase 5 — US3 · Comprobar, restaurar y aprobar el lote (P1)

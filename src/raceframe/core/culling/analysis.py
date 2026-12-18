@@ -7,6 +7,7 @@ from PIL import Image, ImageOps
 from raceframe.imaging.culling_people import associate, observe
 from raceframe.imaging.discovery import open_input
 
+from .eyes import validated
 from .session import inventory
 from .similarity import select
 from .windows import neighbors
@@ -24,11 +25,16 @@ DEFAULTS = dict(
 )
 
 
-def analyze(root, detector, cancel=None, progress=lambda *_: None, **options):
+def analyze(root, detector, cancel=None, progress=lambda *_: None, eyes=None, **options):
     cancel = cancel or Event()
     p = {**DEFAULTS, **options}
     batch = inventory(root, cancel, lambda i, n: progress(i, 2 * n))
+    p["ocular"] = getattr(eyes, "version", "inactive")
     batch.parameters = p
+    enabled = validated(p["ocular"], p)
+    batch.warnings.append("Simulación de similitud. Umbrales sin calibrar.")
+    if not enabled:
+        batch.warnings.append("Parpadeos solo en revisión" if eyes else "Análisis ocular inactivo")
     if not batch.complete:
         return batch
     batch.complete = False
@@ -49,7 +55,7 @@ def analyze(root, detector, cancel=None, progress=lambda *_: None, **options):
                     f.seek(0)
                     with Image.open(f) as im:
                         image = ImageOps.exif_transpose(im).convert("RGB")
-                        cache[j] = observe(image, detector, b, p)
+                        cache[j] = observe(image, detector, b, p, eyes)
             except Exception as exc:
                 b.change("revisar", f"Análisis incompleto: {exc}")
         while pair and pair[1] == j:
@@ -68,6 +74,6 @@ def analyze(root, detector, cancel=None, progress=lambda *_: None, **options):
                 edges[i].append((j, {"match": match}))
                 edges[j].append((i, {"match": [(y, x, d) for x, y, d in match]}))
         progress(len(rows) + j + 1, len(rows) * 2)
-    select(rows, edges)
+    select(rows, edges, enabled)
     batch.complete = not cancel.is_set()
     return batch
