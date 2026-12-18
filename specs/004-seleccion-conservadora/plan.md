@@ -36,3 +36,7 @@ Diseño compatible sin excepciones. La validación real, el rendimiento y la via
 ## Documentos
 
 [Modelo de datos](data-model.md) · [Contrato de interacción y exportación](contracts/seleccion.md) · [Decisiones técnicas](research.md) · [Guía de validación](quickstart.md). [Tareas y dependencias](tasks.md). Aplicar CE-07 al informe y CE-08 a la medición de rendimiento.
+
+## Revisión individual
+
+Aplicar RF-10 desde la vista de selección a través de approval.py. Validar el flujo con 493 entradas, 81 en revisión y una exportación de control.

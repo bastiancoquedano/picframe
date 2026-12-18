@@ -61,7 +61,7 @@ coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="Picframe"
 app = BUNDLE(
     coll,
     name="Picframe Rafagas.app",
-    bundle_identifier="cl.picframe.desktop.rafagas004",
+    bundle_identifier="cl.picframe.desktop.rafagas004.review",
     info_plist={
         "CFBundleName": "Picframe Rafagas",
         "CFBundleDisplayName": "Picframe Ráfagas",

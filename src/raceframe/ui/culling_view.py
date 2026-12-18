@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, QTimer
-from PySide6.QtGui import QIcon, QImageReader, QPixmap
+from PySide6.QtGui import QIcon, QImageReader, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from raceframe.core.culling.approval import approve, current, restore
+from raceframe.core.culling.approval import approve, current, decide, restore
 from raceframe.export.culling import export
 
 from .culling_worker import analysis_job
@@ -104,6 +104,36 @@ class CullingDialog(QDialog):
             col.addWidget(photo, 1)
             body.addLayout(col, 1)
             self.views.append((caption, photo))
+        actions = QHBoxLayout()
+        layout.addLayout(actions)
+        self.actions = {}
+        for key, label, status in [
+            ("Left", "← Anterior", None),
+            ("P", "Conservar  ·  P", "conservar"),
+            ("X", "Apartar  ·  X", "apartar"),
+            ("U", "Pendiente  ·  U", "revisar"),
+            ("Right", "Siguiente →", None),
+        ]:
+            button = QPushButton(label)
+            button.setAutoDefault(False)
+            if status:
+                button.clicked.connect(lambda checked=False, value=status: self.choose(value))
+            else:
+                step = 1 if key == "Right" else -1
+                button.clicked.connect(lambda checked=False, n=step: self.move_photo(n))
+            shortcut = QShortcut(key, self)
+            shortcut.setAutoRepeat(False)
+            shortcut.activated.connect(button.click)
+            actions.addWidget(button)
+            self.actions[key] = button
+        self.actions["P"].setObjectName("primary")
+        self.actions["X"].setStyleSheet("QPushButton:enabled {background:#8b3438;color:white}")
+        layout.addWidget(
+            QLabel(
+                "Las pendientes se exportan. Apartar excluye la foto de la copia.\n"
+                "El original queda intacto, incluso si es la única toma."
+            )
+        )
         self.detail = QPlainTextEdit()
         self.detail.setReadOnly(True)
         self.audit = QCheckBox("Ver registro técnico")
@@ -130,6 +160,18 @@ class CullingDialog(QDialog):
         ready = idle and bool(self.batch and self.batch.complete)
         for w in (self.run_button, self.eyes, self.filters, self.listing):
             w.setEnabled(idle)
+        row = self.selected()
+        for key in ("P", "X", "U"):
+            self.actions[key].setEnabled(
+                ready
+                and row is not None
+                and row.status in {"conservar", "revisar", "apartar"}
+                and not (key == "X" and row.status == "apartar")
+            )
+        self.actions["Left"].setEnabled(idle and self.listing.currentRow() > 0)
+        self.actions["Right"].setEnabled(
+            idle and self.listing.currentRow() + 1 < self.listing.count()
+        )
         self.stop.setEnabled(not idle)
         self.recover.setEnabled(
             ready and self.selected() is not None and self.selected().status == "apartar"
@@ -149,10 +191,12 @@ class CullingDialog(QDialog):
             if batch.complete
             else "Análisis cancelado. Lote incompleto."
         )
-        self.filters.setCurrentIndex(0 if batch.counts["apartar"] else 6)
+        self.filters.setCurrentIndex(
+            3 if batch.counts["revisar"] else (0 if batch.counts["apartar"] else 6)
+        )
         self.refresh()
 
-    def refresh(self):
+    def refresh(self, *_args, position=0):
         if not self.batch:
             return
         c = self.batch.counts
@@ -184,8 +228,8 @@ class CullingDialog(QDialog):
             item = QListWidgetItem(r.name)
             item.setSizeHint(QSize(225, 68))
             self.listing.addItem(item)
+        self.listing.setCurrentRow(min(position, len(self.visible) - 1))
         self.listing.blockSignals(False)
-        self.listing.setCurrentRow(0)
         self.compare()
         self.timer.start(60)
 
@@ -225,9 +269,32 @@ class CullingDialog(QDialog):
         self.detail.setPlainText(message)
         self.controls()
 
+    def move_photo(self, step):
+        self.listing.setCurrentRow(self.listing.currentRow() + step)
+
+    def choose(self, status):
+        row = self.selected()
+        if self.worker or row is None:
+            return
+        i = self.listing.currentRow()
+        following = self.visible[i + 1] if i + 1 < len(self.visible) else None
+        changed = decide(self.batch, row, status)
+        self.refresh(position=i)
+        if following is not None:
+            for j, candidate in enumerate(self.visible):
+                if candidate is following:
+                    self.listing.setCurrentRow(j)
+                    break
+        msg = f"{Path(row.name).name} · {row.reason}"
+        if changed:
+            msg += " · Se recuperaron fotos que dependían de esta toma."
+        if not self.visible:
+            msg += " · Filtro completado."
+        self.info.setText(msg)
+
     def restore(self):
         restore(self.batch, self.selected())
-        self.refresh()
+        self.refresh(position=self.listing.currentRow())
         self.info.setText("Foto recuperada. Comprueba los totales antes de aprobar.")
 
     def approve(self):

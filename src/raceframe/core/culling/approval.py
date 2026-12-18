@@ -29,3 +29,19 @@ def approve(b):
         invalidate(b)
         raise ValueError("Cambió una alternativa. Comprueba los nuevos totales.")
     b.approval = snapshot(b)
+
+
+def decide(batch, row, status):
+    """La exclusión manual solo afecta a la exportación y siempre es reversible."""
+    if not batch.complete or row.status not in {"revisar", "conservar", "apartar"}:
+        raise ValueError("Esta toma no admite cambios.")
+    reasons = {
+        "conservar": "Conservada manualmente",
+        "apartar": "Apartada manualmente",
+        "revisar": "Pendiente por decisión manual",
+    }
+    row.restored = status == "conservar"
+    row.change(status, reasons[status])
+    row.manual_exclusion = status == "apartar"
+    invalidate(batch)
+    return reconcile(batch.rows)

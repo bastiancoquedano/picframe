@@ -57,3 +57,31 @@ def test_culling_entry_visible(qtbot):
     assert window.culling_button.isVisible()
     assert window.culling_button.isEnabled()
     assert "Selección de ráfagas" in window.culling_button.text()
+
+
+def test_review_493(qtbot, tmp_path):
+    from PySide6.QtCore import Qt
+
+    d = CullingDialog()
+    qtbot.addWidget(d)
+    b = Batch(tmp_path, [Row(n) for n in entries(493)], True)
+    for row in b.rows[:81]:
+        row.change("revisar", "Detección incierta")
+    d.loaded(b)
+    d.show()
+    d.activateWindow()
+    qtbot.waitUntil(d.isActiveWindow)
+    assert d.listing.count() == 81
+    qtbot.keyClick(d, Qt.Key_P)
+    assert d.selected() is b.rows[1] and b.counts["revisar"] == 80
+    qtbot.keyClick(d, Qt.Key_X)
+    assert d.selected() is b.rows[2] and b.counts["apartar"] == 1
+    qtbot.keyClick(d, Qt.Key_U)
+    assert d.selected() is b.rows[3] and b.counts["revisar"] == 79
+    qtbot.keyClick(d, Qt.Key_Left)
+    assert d.selected() is b.rows[2]
+    d.accept_batch.click()
+    assert d.copy.isEnabled()
+    d.filters.setCurrentIndex(0)
+    d.recover.click()
+    assert not d.copy.isEnabled() and b.counts["apartar"] == 0

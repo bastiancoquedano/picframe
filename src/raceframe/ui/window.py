@@ -135,7 +135,7 @@ class MainWindow(QMainWindow):
         self.preview_id = None
         self.close_when_finished = False
         self.started = None
-        self.setWindowTitle(f"Picframe Ráfagas · Prueba 004 · {__version__}")
+        self.setWindowTitle(f"Picframe Ráfagas · Prueba 004 · Revisión individual · {__version__}")
         self.resize(1260, 900)
         self.setMinimumSize(980, 700)
         self.setStyleSheet(STYLE)
@@ -153,7 +153,7 @@ class MainWindow(QMainWindow):
         self.culling_button.setObjectName("primary")
         self.culling_button.clicked.connect(self.open_culling)
         header.addWidget(self.culling_button)
-        muted = QLabel(f"Prueba 004 · Local · v{__version__}")
+        muted = QLabel(f"Prueba 004 · Revisión individual · Local · v{__version__}")
         muted.setObjectName("muted")
         header.addWidget(muted)
         root.addLayout(header)

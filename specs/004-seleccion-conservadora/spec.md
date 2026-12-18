@@ -96,3 +96,7 @@ Validar primero con 30–50 fotos privadas etiquetadas manualmente antes de ver 
 La cobertura se evalúa dentro de un lote. Se prioriza conservar de más. La comparación humana sirve de referencia, sin presumir que cada foto previamente publicada era buena. La prueba con ventas depende de poder identificar los archivos vendidos. Los resultados y las fotos privadas quedan fuera del repositorio.
 
 Quedan fuera el descarte independiente por desenfoque, la lectura de dorsales, la edición, los cambios al reencuadre, la integración con Lightroom y la publicación. Esta especificación no modifica los flujos existentes.
+
+## Revisión individual · 18 de diciembre
+
+RF-10. Desde Revisar, decidir Conservar (P), Apartar (X) o Pendiente (U) y avanzar. Las flechas navegan. Solo una acción manual explícita puede excluir sin alternativa, incluso una toma única. Permitir recuperarla, registrar el origen manual, invalidar la aprobación y reponer para revisión las propuestas automáticas que pierdan su alternativa. RF-02 y RF-05 rigen las propuestas automáticas. Las pendientes siguen incluidas.

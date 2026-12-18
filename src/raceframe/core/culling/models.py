@@ -22,9 +22,11 @@ class Row:
     history: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
     restored: bool = False
+    manual_exclusion: bool = False
     evidence: dict = field(default_factory=dict)
 
     def change(self, status, reason="", alternative=None):
+        self.manual_exclusion = False
         self.status, self.reason, self.alternative = status, reason, alternative
         self.history.append((status, reason, alternative))
 

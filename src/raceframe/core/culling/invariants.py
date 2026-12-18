@@ -5,6 +5,8 @@ def reconcile(rows):
     for r in rows:
         if r.status != "apartar":
             continue
+        if r.manual_exclusion and r.alternative is None:
+            continue
         other = kept.get(r.alternative)
         if (
             other is None

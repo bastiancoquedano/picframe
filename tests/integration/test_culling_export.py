@@ -78,3 +78,23 @@ def test_culling_failure_audit(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="incompleta"):
         export(b, tmp_path)
     assert not b.approval
+
+
+def test_manual_choice(tmp_path):
+    from raceframe.core.culling.approval import decide
+
+    root = tmp_path / "in"
+    root.mkdir()
+    jpeg(root / "a.jpg")
+    jpeg(root / "b.jpg")
+    b = inventory(root)
+    a, other = b.rows
+    a.people = other.people = [{}]
+    a.evidence = {"match": [(0, 0, [])]}
+    a.reject(other, "similar")
+    decide(b, other, "apartar")
+    assert a.status == "revisar"
+    approve(b)
+    folder, ok = export(b, tmp_path)
+    assert ok and (folder / "a.jpg").exists() and not (folder / "b.jpg").exists()
+    assert (root / "b.jpg").exists()
