@@ -10,6 +10,9 @@ os.environ["YOLO_OFFLINE"] = "true"
 os.environ["YOLO_AUTOINSTALL"] = "false"
 hidden = collect_submodules("ultralytics")
 package_metadata = []
+from importlib.util import find_spec
+if find_spec("Vision"):
+    package_metadata += copy_metadata("pyobjc-framework-Vision")
 for package in ("ultralytics", "torch", "torchvision", "opencv-python", "numpy", "pillow"):
     package_metadata += copy_metadata(package)
 a = Analysis(
@@ -57,11 +60,11 @@ exe = EXE(
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="Picframe")
 app = BUNDLE(
     coll,
-    name="Picframe.app",
-    bundle_identifier="cl.picframe.desktop",
+    name="Picframe Rafagas.app",
+    bundle_identifier="cl.picframe.desktop.rafagas004.review",
     info_plist={
-        "CFBundleName": "Picframe",
-        "CFBundleDisplayName": "Picframe",
+        "CFBundleName": "Picframe Rafagas",
+        "CFBundleDisplayName": "Picframe Ráfagas",
         "CFBundleShortVersionString": "0.3.2",
         "NSHighResolutionCapable": True,
     },
