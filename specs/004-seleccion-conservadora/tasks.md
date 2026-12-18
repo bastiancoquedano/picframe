@@ -27,16 +27,16 @@ Rutas relativas a la raíz del repositorio. [P] indica trabajo independiente den
 
 ### Pruebas
 
-- [ ] T010 [P] [US1] Cubrir en tests/unit/test_culling_similarity.py la ráfaga de cinco, empate por captura, nombre y ruta, lentes, cambio de gesto o integrante y similitud no transitiva.
-- [ ] T011 [P] [US1] Probar en tests/integration/test_culling_windows.py continuidad sin EXIF fiable, RF-08 con cruces, empates, cero detecciones, camisetas iguales, señal ausente y candidato único insuficiente, fondo idéntico, bordes entre bloques y estabilidad frente al tamaño de bloque.
+- [X] T010 [P] [US1] Cubrir en tests/unit/test_culling_similarity.py la ráfaga de cinco, empate por captura, nombre y ruta, lentes, cambio de gesto o integrante y similitud no transitiva.
+- [X] T011 [P] [US1] Probar en tests/integration/test_culling_windows.py continuidad sin EXIF fiable, RF-08 con cruces, empates, cero detecciones, camisetas iguales, señal ausente y candidato único insuficiente, fondo idéntico, bordes entre bloques y estabilidad frente al tamaño de bloque.
 
 ### Implementación
 
-- [ ] T012 [P] [US1] Construir en src/raceframe/core/culling/windows.py ventanas solapadas configurables de 1 y 2 segundos con hasta 16 vecinas por lado para calibrar. Nunca inferir continuidad solo del nombre.
-- [ ] T013 [P] [US1] Reutilizar el detector local en src/raceframe/imaging/culling_people.py para asociar personas por posición, movimiento y ropa dentro de la secuencia. Aplicar RF-08 y los criterios de research.md con puntuación de protagonismo configurable, umbrales absolutos por señal, margen frente al segundo y correspondencia recíproca única. Registrar evidencia y revisar ante incertidumbre. Permitir CPU.
-- [ ] T014 [US1] Medir en src/raceframe/imaging/culling_features.py diferencias de cabeza, tronco y piernas alineados, nitidez del sujeto a escala comparable y obstrucción. No usar el fondo como prueba de identidad.
-- [ ] T015 [US1] Implementar RF-02 y RF-03 en src/raceframe/core/culling/similarity.py con comparación directa, desempate estable, exclusión de cambios de postura y omisión del criterio ocular cuando no sea evaluable.
-- [ ] T016 [US1] Conectar en src/raceframe/core/culling/analysis.py inventario, ventanas, evidencia y selección en memoria acotada. Emitir motivo y alternativa sin copiar archivos. Verificar T010 y T011.
+- [X] T012 [P] [US1] Construir en src/raceframe/core/culling/windows.py ventanas solapadas configurables de 1 y 2 segundos con hasta 16 vecinas por lado para calibrar. Nunca inferir continuidad solo del nombre.
+- [X] T013 [P] [US1] Reutilizar el detector local en src/raceframe/imaging/culling_people.py para asociar personas por posición, movimiento y ropa dentro de la secuencia. Aplicar RF-08 y los criterios de research.md con puntuación de protagonismo configurable, umbrales absolutos por señal, margen frente al segundo y correspondencia recíproca única. Registrar evidencia y revisar ante incertidumbre. Permitir CPU.
+- [X] T014 [US1] Medir en src/raceframe/imaging/culling_features.py diferencias de cabeza, tronco y piernas alineados, nitidez del sujeto a escala comparable y obstrucción. No usar el fondo como prueba de identidad.
+- [X] T015 [US1] Implementar RF-02 y RF-03 en src/raceframe/core/culling/similarity.py con comparación directa, desempate estable, exclusión de cambios de postura y omisión del criterio ocular cuando no sea evaluable.
+- [X] T016 [US1] Conectar en src/raceframe/core/culling/analysis.py inventario, ventanas, evidencia y selección en memoria acotada. Emitir motivo y alternativa sin copiar archivos. Verificar T010 y T011.
 - [ ] T017 [US1] Comparar ventanas y umbrales con una muestra privada de calibración distinta de la evaluación. Registrar solo parámetros y resultados agregados en docs/seleccion-validacion.md. Si hay falsos descartes, ajustar y repetir antes de activar esta regla.
 
 ## Fase 4 — US2 · Proteger fotos únicas y evaluar parpadeos (P1)
