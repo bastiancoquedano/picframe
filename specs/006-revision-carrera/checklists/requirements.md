@@ -1,0 +1,1 @@
+- [x] Historias, límites y comprobaciones definidos. Sin calibración sobre descartes reales inexistentes.
