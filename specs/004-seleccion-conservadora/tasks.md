@@ -112,3 +112,6 @@ El primer incremento comprende T001–T017 y permite evaluar la similitud en sim
 - [X] T043 [US3] Probar inicio independiente y análisis en tests/integration/test_culling_ui.py.
 - [X] T044 [US3] Arrancar en selección y elegir origen desde src/raceframe/ui/culling_view.py.
 - [X] T045 [US3] Verificar el paquete de selección independiente en packaging/raceframe.spec.
+
+- [X] T046 [US3] Verificar duración y conteos en tests/integration/test_culling_timing.py.
+- [X] T047 [US3] Integrar el cronómetro en src/raceframe/ui/culling_view.py y comprobar el paquete.

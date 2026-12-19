@@ -43,3 +43,6 @@ Aplicar RF-10 desde la vista de selección a través de approval.py. Validar el 
 
 ## Inicio independiente
 Iniciar CullingDialog sin ventana padre, con selector local de carpeta y detector incluido. Conservar la interfaz histórica fuera del paquete de selección.
+
+## Cronómetro
+Medir con reloj monotónico desde el inicio hasta recibir el resultado. Interpretar las dos pasadas sin duplicar fotos. Usar el ritmo de la segunda para estimar lo restante.

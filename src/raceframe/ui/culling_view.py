@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from time import monotonic
 
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QIcon, QImageReader, QPixmap, QShortcut
@@ -26,6 +27,7 @@ from raceframe.export.culling import export
 
 from .culling_worker import analysis_job
 from .resources import model_path
+from .timing import AnalysisClock
 from .workers import TaskWorker
 
 
@@ -48,7 +50,7 @@ class CullingDialog(QDialog):
         self.worker = None
         self.batch = None
         self.icons = set()
-        self.setWindowTitle("Picframe Selección · Revisión de fotos")
+        self.setWindowTitle("Picframe Selección · Tiempo de análisis")
         self.resize(1120, 780)
         self.source = (
             Path(parent.source_edit.text()) if parent and parent.source_edit.text() else None
@@ -93,6 +95,14 @@ class CullingDialog(QDialog):
         self.progress = QProgressBar()
         for widget in (self.run_button, self.eyes, self.progress, self.stop):
             top.addWidget(widget)
+        self.clock = None
+        self.timing = QLabel()
+        self.timing.setWordWrap(True)
+        self.timing.setStyleSheet("font-weight: 600; padding: 3px 0;")
+        layout.addWidget(self.timing)
+        self.ticker = QTimer(self)
+        self.ticker.setInterval(500)
+        self.ticker.timeout.connect(self.update_timing)
         self.summary = QLabel()
         layout.addWidget(self.summary)
         self.filters = QComboBox()
@@ -209,6 +219,7 @@ class CullingDialog(QDialog):
         self.icons.clear()
         self.batch = None
         self.summary.clear()
+        self.timing.clear()
         self.info.setText("Pulsa Analizar en simulación para revisar las fotos de esta carpeta.")
         self.progress.reset()
         self.controls()
@@ -256,7 +267,23 @@ class CullingDialog(QDialog):
         i = self.listing.currentRow()
         return self.visible[i] if i >= 0 and i < len(self.visible) else None
 
+    def update_timing(self):
+        if self.clock is not None:
+            self.timing.setText(self.clock.text(monotonic()))
+
+    def end_timing(self, state, count=None):
+        if self.clock is not None:
+            self.ticker.stop()
+            self.timing.setText(self.clock.finish(monotonic(), state, count))
+            self.clock = None
+
     def loaded(self, batch):
+        if batch.complete:
+            self.end_timing("Análisis listo", len(batch.rows))
+            self.progress.setRange(0, 100)
+            self.progress.setValue(100)
+        else:
+            self.end_timing("Cancelado")
         self.batch = batch
         self.index = {r.name: r for r in batch.rows}
         self.info.setText(
@@ -393,10 +420,14 @@ class CullingDialog(QDialog):
         self.worker.start()
 
     def advance(self, i, n):
-        self.progress.setRange(0, n)
-        self.progress.setValue(i)
+        if self.clock is not None:
+            self.clock.advance(i, n, monotonic())
+            self.update_timing()
+        self.progress.setRange(0, 100)
+        self.progress.setValue(100 * i // max(n, 1))
 
     def finished_work(self):
+        self.end_timing("Interrumpido")
         self.worker.deleteLater()
         self.worker = None
         self.progress.setRange(0, 100)
@@ -414,6 +445,9 @@ class CullingDialog(QDialog):
             self.batch.complete = False
             self.batch.approval = None
         self.info.setText("Analizando en el equipo…")
+        self.clock = AnalysisClock(monotonic())
+        self.update_timing()
+        self.ticker.start()
         self.start(
             analysis_job(
                 self.source,

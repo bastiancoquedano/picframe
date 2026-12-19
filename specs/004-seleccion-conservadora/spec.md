@@ -103,3 +103,6 @@ RF-10. Desde Revisar, decidir Conservar (P), Apartar (X) o Pendiente (U) y avanz
 
 ## Inicio independiente · 19 de diciembre
 RF-11. La aplicación de prueba abre exclusivamente la selección de JPEG. Permite elegir carpeta, analizar, revisar y exportar desde la misma ventana sin pasar por encuadre.
+
+## Tiempo de análisis
+RF-12. Mostrar etapa, avance, tiempo transcurrido, velocidad y estimación restante cuando exista una muestra. Conservar la duración final al revisar y exportar. Distinguir cancelación y error.
