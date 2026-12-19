@@ -41,6 +41,7 @@ def export(batch, destination, cancel=None, progress=lambda *_: None):
         completo=ok,
         avisos=batch.warnings,
         parametros=batch.parameters,
+        estadisticas=batch.stats,
         archivos=[
             {
                 **{k: v for k, v in vars(r).items() if k != "item"},

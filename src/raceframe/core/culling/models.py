@@ -55,6 +55,7 @@ class Batch:
     revision: int = 0
     approval: tuple | None = None
     job: str = field(default_factory=lambda: uuid4().hex)
+    stats: dict = field(default_factory=dict)
     parameters: dict = field(default_factory=dict)
     warnings: list = field(default_factory=list)
 

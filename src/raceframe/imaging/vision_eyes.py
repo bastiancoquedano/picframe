@@ -12,7 +12,7 @@ class VisionEyes:
 
         self.vn = Vision
         self.ns = Foundation
-        self.version = f"Vision-{version('pyobjc-framework-Vision')}-{platform.mac_ver()[0]}-v1"
+        self.version = f"Vision-{version('pyobjc-framework-Vision')}-{platform.mac_ver()[0]}-v2"
 
     def __call__(self, image, box):
         import objc
@@ -23,8 +23,15 @@ class VisionEyes:
     def measure(self, image, box):
         if box.width < 65 or box.height < 110:
             return "hidden"
+        for fraction in (0.48, 0.65, 0.80):
+            result = self.measure_region(image, box, fraction)
+            if result is not None:
+                return result
+        return "hidden"
+
+    def measure_region(self, image, box, fraction):
         region = image.crop(
-            (round(box.x1), round(box.y1), round(box.x2), round(box.y1 + box.height * 0.48))
+            (round(box.x1), round(box.y1), round(box.x2), round(box.y1 + box.height * fraction))
         )
         region.thumbnail((720, 720))
         buf = io.BytesIO()
@@ -40,6 +47,8 @@ class VisionEyes:
         if not ok:
             raise RuntimeError(str(error))
         faces = request.results()
+        if not faces:
+            return None
         if len(faces) != 1:
             return "hidden"
         face = faces[0]

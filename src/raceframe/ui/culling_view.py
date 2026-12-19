@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from raceframe.core.culling.approval import approve, current, decide, restore
+from raceframe.core.culling.approval import approve, current, decide, invalidate, restore
 from raceframe.export.culling import export
 
 from .culling_worker import analysis_job
@@ -52,7 +52,9 @@ class CullingDialog(QDialog):
         self.worker = None
         self.batch = None
         self.icons = set()
-        self.setWindowTitle("Picframe Selección · Análisis rápido 005")
+        self.last_choice = None
+        self.exported_revision = None
+        self.setWindowTitle("Picframe Selección · Carrera 006")
         self.resize(1120, 780)
         self.source = (
             Path(parent.source_edit.text()) if parent and parent.source_edit.text() else None
@@ -89,13 +91,17 @@ class CullingDialog(QDialog):
         layout.addWidget(self.info)
         top = QHBoxLayout()
         layout.addLayout(top)
-        self.run_button = QPushButton("Analizar en simulación")
+        self.run_button = QPushButton("Analizar fotos")
         self.run_button.clicked.connect(self.run)
         self.eyes = QCheckBox("Vision · solo pares similares")
+        self.more_pairs = QCheckBox("Más pares")
+        self.more_pairs.setToolTip(
+            "Sugiere tomas similares sin apartarlas. Ambas se incluyen hasta que decidas."
+        )
         self.stop = QPushButton("Cancelar")
         self.stop.clicked.connect(self.cancel)
         self.progress = QProgressBar()
-        for widget in (self.run_button, self.eyes, self.progress, self.stop):
+        for widget in (self.run_button, self.eyes, self.more_pairs, self.progress, self.stop):
             top.addWidget(widget)
         self.clock = None
         self.timing = QLabel()
@@ -117,6 +123,8 @@ class CullingDialog(QDialog):
                 "Conservadas",
                 "Errores",
                 "Todas",
+                "Pares sugeridos",
+                "Copias exactas",
             ]
         )
         self.filters.currentIndexChanged.connect(self.refresh)
@@ -172,6 +180,11 @@ class CullingDialog(QDialog):
             self.actions[key] = button
         self.actions["P"].setObjectName("primary")
         self.actions["X"].setStyleSheet("QPushButton:enabled {background:#8b3438;color:white}")
+        self.undo_button = QPushButton("Deshacer")
+        self.undo_button.setToolTip("Deshacer última decisión (⌘Z)")
+        self.undo_button.clicked.connect(self.undo_choice)
+        actions.addWidget(self.undo_button)
+        QShortcut("Ctrl+Z", self).activated.connect(self.undo_button.click)
         self.full_button = QPushButton("Pantalla completa · F")
         self.full_button.clicked.connect(self.toggle_display)
         actions.addWidget(self.full_button)
@@ -191,6 +204,7 @@ class CullingDialog(QDialog):
             self.info,
             self.run_button,
             self.eyes,
+            self.more_pairs,
             self.progress,
             self.stop,
             self.timing,
@@ -263,9 +277,12 @@ class CullingDialog(QDialog):
         self.listing.clear()
         self.icons.clear()
         self.batch = None
+        self.last_choice = None
         self.summary.clear()
         self.timing.clear()
-        self.info.setText("Pulsa Analizar en simulación para revisar las fotos de esta carpeta.")
+        self.info.setText(
+            "Pulsa Analizar fotos. Las sugerencias se incluyen hasta que decidas apartarlas."
+        )
         self.progress.reset()
         self.controls()
 
@@ -302,6 +319,8 @@ class CullingDialog(QDialog):
         self.recursive.setEnabled(idle)
         self.run_button.setEnabled(idle and self.source is not None)
         self.full_button.setEnabled(idle and (self.compact or row is not None))
+        self.more_pairs.setEnabled(idle)
+        self.undo_button.setEnabled(ready and self.last_choice is not None)
         self.stop.setEnabled(not idle)
         self.recover.setEnabled(
             ready and self.selected() is not None and self.selected().status == "apartar"
@@ -330,8 +349,17 @@ class CullingDialog(QDialog):
             self.progress.setValue(100)
         else:
             self.end_timing("Cancelado")
+        self.last_choice = None
+        self.exported_revision = None
         self.batch = batch
         self.index = {r.name: r for r in batch.rows}
+        if batch.stats:
+            stats = batch.stats
+            self.timing.setText(
+                self.timing.text()
+                + f"   ·   {stats['temporal']} con vecinas   ·   {stats['pairs']} pares"
+                + f"   ·   {stats['vision']} con Vision"
+            )
         self.info.setText(
             (" · ".join(batch.warnings) or "Análisis completo")
             if batch.complete
@@ -362,13 +390,31 @@ class CullingDialog(QDialog):
             if (
                 r.status == "apartar",
                 r.status == "apartar" and r.reason == "similar",
-                r.reason == "parpadeo" or "candidate" in r.evidence,
+                r.reason == "parpadeo"
+                or (
+                    r.status == "revisar"
+                    and "candidate" in r.evidence
+                    and r.evidence.get("kind") != "pair"
+                ),
                 r.status == "revisar",
                 r.status == "conservar",
                 r.status == "error",
                 True,
+                r.status == "revisar" and r.evidence.get("kind") == "pair",
+                r.status == "apartar" and r.reason == "exacta",
             )[f]
         ]
+        if (
+            f == 6
+            and self.listing.count() == len(self.visible)
+            and getattr(self, "listed_batch", None) == id(self.batch)
+            and getattr(self, "listed_filter", None) == 6
+        ):
+            self.listing.setCurrentRow(min(position, len(self.visible) - 1))
+            self.compare()
+            return
+        self.listed_batch = id(self.batch)
+        self.listed_filter = f
         self.listing.blockSignals(True)
         self.icons.clear()
         self.listing.clear()
@@ -393,20 +439,29 @@ class CullingDialog(QDialog):
     def compare(self):
         row = self.selected()
         other = self.index.get(row.alternative or row.evidence.get("candidate")) if row else None
+        if other and other.status not in {"revisar", "conservar"}:
+            other = None
         for (caption, photo), r, title in zip(
-            self.views, (row, other), ("Foto", "Alternativa"), strict=True
+            self.views,
+            (row, other),
+            ("Decides aquí" if other else "Foto", "Alternativa"),
+            strict=True,
         ):
             caption.setText(f"{title} · {Path(r.name).name}" if r else title)
             if title == "Alternativa":
                 self.alternative_panel.setVisible(other is not None)
             photo.set_row(r)
+        self.actions["P"].setText("Ambas · P" if other else "Conservar · P")
+        self.actions["X"].setText("Apartar izquierda · X" if other else "Apartar · X")
         if self.compact and row is None:
             self.toggle_display()
         message = "Sin fotos en este filtro."
         if row:
-            reason = {"similar": "Toma casi idéntica", "parpadeo": "Parpadeo confirmado"}.get(
-                row.reason, row.reason
-            )
+            reason = {
+                "similar": "Toma casi idéntica",
+                "parpadeo": "Parpadeo confirmado",
+                "exacta": "Copia idéntica byte por byte",
+            }.get(row.reason, row.reason)
             message = f"{row.status.upper()} · {reason}"
             if other:
                 message += f"\nComparación directa con {other.name}"
@@ -425,12 +480,35 @@ class CullingDialog(QDialog):
     def move_photo(self, step):
         self.listing.setCurrentRow(self.listing.currentRow() + step)
 
+    def remember(self, row):
+        affected = [r for r in self.batch.rows if r is row or r.alternative == row.name]
+        states = [
+            (r, r.status, r.reason, r.alternative, r.restored, r.manual_exclusion) for r in affected
+        ]
+        self.last_choice = (row, self.filters.currentIndex(), states)
+
+    def undo_choice(self):
+        if not self.last_choice or self.worker:
+            return
+        row, f, states = self.last_choice
+        self.last_choice = None
+        for r, status, reason, alternative, restored, manual in states:
+            r.change(status, reason, alternative)
+            r.restored = restored
+            r.manual_exclusion = manual
+        invalidate(self.batch)
+        self.filters.setCurrentIndex(f)
+        self.refresh()
+        self.listing.setCurrentRow(self.visible.index(row))
+        self.info.setText(f"Decisión deshecha · {row.name}")
+
     def choose(self, status):
         row = self.selected()
         if self.worker or row is None:
             return
         i = self.listing.currentRow()
         following = self.visible[i + 1] if i + 1 < len(self.visible) else None
+        self.remember(row)
         changed = decide(self.batch, row, status)
         self.refresh(position=i)
         if following is not None:
@@ -446,6 +524,7 @@ class CullingDialog(QDialog):
         self.info.setText(msg)
 
     def restore(self):
+        self.remember(self.selected())
         restore(self.batch, self.selected())
         self.refresh(position=self.listing.currentRow())
         self.info.setText("Foto recuperada. Comprueba los totales antes de aprobar.")
@@ -522,6 +601,7 @@ class CullingDialog(QDialog):
                 config,
                 self.detector_factory,
                 self.eyes.isChecked(),
+                self.more_pairs.isChecked(),
             ),
             self.loaded,
         )
@@ -529,6 +609,7 @@ class CullingDialog(QDialog):
     def export(self):
         path = QFileDialog.getExistingDirectory(self, "Carpeta externa para la selección")
         if path:
+            self.last_choice = None
             self.info.setText("Copiando y verificando…")
             self.start(
                 lambda progress, record, cancel: export(self.batch, path, cancel, progress),
@@ -537,6 +618,8 @@ class CullingDialog(QDialog):
 
     def copied(self, value):
         folder, ok = value
+        if ok:
+            self.exported_revision = self.batch.revision
         self.info.setText(
             ("Exportación completa" if ok else "Exportación incompleta") + f" · {folder}"
         )
@@ -557,6 +640,14 @@ class CullingDialog(QDialog):
     def closeEvent(self, event):
         if self.worker:
             self.cancel()
+            event.ignore()
+        elif (
+            event.spontaneous()
+            and self.batch
+            and self.batch.revision
+            and self.exported_revision != self.batch.revision
+            and not self.confirm_reset()
+        ):
             event.ignore()
         else:
             event.accept()

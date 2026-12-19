@@ -6,6 +6,7 @@ from raceframe.imaging.culling_decode import decode, prepared
 from raceframe.imaging.culling_people import associate, observe
 
 from .eyes import validated
+from .review import exact_copies, propose
 from .session import inventory
 from .similarity import select
 from .windows import neighbors
@@ -34,24 +35,38 @@ def pairs_for(rows, p):
     return prior, active
 
 
-def compare_pair(a, b, fa, fb, p):
+def within(match, limits):
+    return all(all(v <= t for v, t in zip(delta, limits, strict=True)) for _, _, delta in match)
+
+
+def compare_pair(a, b, fa, fb, p, *, original=False):
     if not a.comparable or not b.comparable:
         return None
     match = associate(a, b, fa, fb, p)
     if match == "ambiguous":
         for r in (a, b):
             r.protect("No se pudo confirmar que fueran los mismos corredores")
-    elif match and all(
-        all(v <= t for v, t in zip(d, p["regions"], strict=True)) for _, _, d in match
+    elif match and within(match, p["regions"]):
+        return match, True
+    if (
+        p["suggestions"]
+        and len(fa) == len(fb) == 1
+        and a.comparable
+        and b.comparable
+        and b.time - a.time <= 0.45
     ):
-        return match
+        # Solo para sugerencias. No aplicar umbrales ampliados a los descartes.
+        limits = [32, 34, 36, 130] if original else [38, 40, 42, 155]
+        candidate = associate(a, b, fa, fb, {**p, "motion": 0.14, "scale": 0.19, "clothing": 38})
+        if candidate and candidate != "ambiguous" and within(candidate, limits):
+            return candidate, False
     return None
 
 
 def confirm(root, rows, pairs, detector, p, cancel, phase):
     """Revalidar a escala original. No retener píxeles completos entre tomas."""
     edges = defaultdict(list)
-    active = {i for j, links in pairs.items() for i in [j, *links]}
+    active = {i for j, links in pairs.items() for i in [j, *(idx for idx, _ in links)]}
     cache = {}
     for number, j in enumerate(sorted(active), 1):
         phase("Confirmando", number, len(active))
@@ -75,13 +90,17 @@ def confirm(root, rows, pairs, detector, p, cancel, phase):
         except Exception as exc:
             b.change("revisar", f"No se pudo confirmar el original: {exc}")
             continue
-        for i in pairs.get(j, []):
+        for i, was_strict in pairs.get(j, []):
             if i not in cache:
                 continue
-            match = compare_pair(rows[i], b, cache[i], cache[j], p)
+            match = compare_pair(rows[i], b, cache[i], cache[j], p, original=True)
             if match:
-                edges[i].append((j, {"match": match}))
-                edges[j].append((i, {"match": [(y, x, d) for x, y, d in match]}))
+                match, strict = match
+                suggestion = not (was_strict and strict)
+                edges[i].append((j, {"match": match, "suggestion": suggestion}))
+                edges[j].append(
+                    (i, {"match": [(y, x, d) for x, y, d in match], "suggestion": suggestion})
+                )
     return edges
 
 
@@ -119,13 +138,20 @@ def analyze(
     eyes=None,
     recursive=True,
     workers=2,
+    suggestions=False,
     phase=lambda *_: None,
     **options,
 ):
     cancel = cancel or Event()
     if workers not in (1, 2):
         raise ValueError("Usa uno o dos lectores")
-    p = {**DEFAULTS, **options, "pipeline": "005", "ocular": getattr(eyes, "version", "inactive")}
+    p = {
+        **DEFAULTS,
+        **options,
+        "pipeline": "006",
+        "suggestions": suggestions,
+        "ocular": getattr(eyes, "version", "inactive"),
+    }
     batch = inventory(
         root, cancel, lambda i, n: progress(i, 2 * n), recursive=recursive, headers_only=True
     )
@@ -157,8 +183,11 @@ def analyze(
                     except Exception as exc:
                         b.change("revisar", f"Análisis incompleto: {exc}")
         for i in prior.get(j, []):
-            if i in cache and j in cache and compare_pair(rows[i], b, cache[i], cache[j], p):
-                candidates[j].append(i)
+            if i not in cache or j not in cache:
+                continue
+            match = compare_pair(rows[i], b, cache[i], cache[j], p)
+            if match:
+                candidates[j].append((i, match[1]))
         progress(len(rows) + j + 1, len(rows) * 2)
     if cancel.is_set():
         return batch
@@ -171,6 +200,18 @@ def analyze(
     if eyes is not None:
         examined = sum(any(x["eyes"] != "unexamined" for x in r.people) for r in rows)
         batch.warnings.append(f"Vision evaluó {examined} de {len(rows)} fotos.")
-    select(rows, edges, enabled)
+    strict = {i: [(j, e) for j, e in links if not e["suggestion"]] for i, links in edges.items()}
+    select(rows, strict, enabled)
+    exact_copies(rows)
+    if suggestions:
+        propose(rows, edges)
+    batch.stats = {
+        "temporal": len(active),
+        "pairs": sum(map(len, edges.values())) // 2,
+        "exact": sum(r.reason == "exacta" for r in rows),
+        "suggested": sum("candidate" in r.evidence for r in rows),
+        "vision": examined if eyes is not None else 0,
+    }
+
     batch.complete = not cancel.is_set()
     return batch

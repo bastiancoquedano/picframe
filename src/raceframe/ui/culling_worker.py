@@ -1,7 +1,7 @@
 from raceframe.core.culling.analysis import analyze
 
 
-def analysis_job(source, weights, config, factory, use_eyes):
+def analysis_job(source, weights, config, factory, use_eyes, suggestions=False):
     def run(progress, record, cancel):
         from raceframe.core.detection import YoloDetector
 
@@ -20,6 +20,7 @@ def analysis_job(source, weights, config, factory, use_eyes):
             cancel,
             progress,
             eyes=eyes,
+            suggestions=suggestions,
             recursive=config.recursive,
             phase=lambda *args: record(args),
         )
