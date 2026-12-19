@@ -17,7 +17,7 @@ def main():
     app.setApplicationName("Picframe Selección")
     app.setApplicationVersion(__version__)
     window = create_window()
-    window.show()
+    window.showMaximized()
     return app.exec()
 
 

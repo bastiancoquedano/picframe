@@ -115,3 +115,6 @@ El primer incremento comprende T001–T017 y permite evaluar la similitud en sim
 
 - [X] T046 [US3] Verificar duración y conteos en tests/integration/test_culling_timing.py.
 - [X] T047 [US3] Integrar el cronómetro en src/raceframe/ui/culling_view.py y comprobar el paquete.
+
+- [X] T048 [US3] Probar escalado, orientación y pantalla completa en tests/integration/test_culling_display.py.
+- [X] T049 [US3] Adaptar src/raceframe/ui/culling_view.py y comprobar el paquete en macOS.

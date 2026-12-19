@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QVBoxLayout,
+    QWidget,
 )
 
 from raceframe.core.culling.approval import approve, current, decide, restore
@@ -27,6 +28,7 @@ from raceframe.export.culling import export
 
 from .culling_worker import analysis_job
 from .resources import model_path
+from .review_photo import ReviewPhoto
 from .timing import AnalysisClock
 from .workers import TaskWorker
 
@@ -50,7 +52,7 @@ class CullingDialog(QDialog):
         self.worker = None
         self.batch = None
         self.icons = set()
-        self.setWindowTitle("Picframe Selección · Tiempo de análisis")
+        self.setWindowTitle("Picframe Selección · Revisión ampliada")
         self.resize(1120, 780)
         self.source = (
             Path(parent.source_edit.text()) if parent and parent.source_edit.text() else None
@@ -132,16 +134,19 @@ class CullingDialog(QDialog):
         self.listing.verticalScrollBar().valueChanged.connect(lambda: self.timer.start(90))
         body.addWidget(self.listing)
         self.views = []
-        for title in ("Foto seleccionada", "Alternativa"):
-            col = QVBoxLayout()
-            caption = QLabel(title)
-            photo = QLabel()
-            photo.setAlignment(Qt.AlignCenter)
-            photo.setMinimumSize(190, 200)
-            photo.setStyleSheet("background:#17191d;border-radius:8px")
+        for caption_title in ("Foto seleccionada", "Alternativa"):
+            panel = QWidget()
+            col = QVBoxLayout(panel)
+            col.setContentsMargins(0, 0, 0, 0)
+            caption = QLabel(caption_title)
+            photo = ReviewPhoto()
+            photo.toggle_requested.connect(self.toggle_display)
+            if self.views:
+                self.alternative_panel = panel
+                panel.hide()
             col.addWidget(caption)
             col.addWidget(photo, 1)
-            body.addLayout(col, 1)
+            body.addWidget(panel, 1)
             self.views.append((caption, photo))
         actions = QHBoxLayout()
         layout.addLayout(actions)
@@ -167,18 +172,39 @@ class CullingDialog(QDialog):
             self.actions[key] = button
         self.actions["P"].setObjectName("primary")
         self.actions["X"].setStyleSheet("QPushButton:enabled {background:#8b3438;color:white}")
-        layout.addWidget(
-            QLabel(
-                "Las pendientes se exportan. Apartar excluye la foto de la copia.\n"
-                "El original queda intacto, incluso si es la única toma."
-            )
+        self.full_button = QPushButton("Pantalla completa · F")
+        self.full_button.clicked.connect(self.toggle_display)
+        actions.addWidget(self.full_button)
+        full_key = QShortcut("F", self)
+        full_key.setAutoRepeat(False)
+        full_key.activated.connect(self.full_button.click)
+        hint = QLabel(
+            "Las pendientes se exportan. Apartar excluye la copia y conserva el original."
         )
+        layout.addWidget(hint)
+        self.compact = False
+        self.secondary = [
+            title,
+            self.browse,
+            self.recursive,
+            self.folder,
+            self.info,
+            self.run_button,
+            self.eyes,
+            self.progress,
+            self.stop,
+            self.timing,
+            self.summary,
+            self.filters,
+            self.listing,
+            hint,
+        ]
         self.detail = QPlainTextEdit()
         self.detail.setReadOnly(True)
         self.audit = QCheckBox("Ver registro técnico")
         self.audit.toggled.connect(self.compare)
         layout.addWidget(self.audit)
-        self.detail.setMaximumHeight(105)
+        self.detail.setFixedHeight(58)
         layout.addWidget(self.detail)
         bottom = QHBoxLayout()
         layout.addLayout(bottom)
@@ -192,6 +218,7 @@ class CullingDialog(QDialog):
         ):
             bottom.addWidget(widget)
             widget.clicked.connect(slot)
+        self.secondary.extend([self.audit, self.detail, self.recover, self.accept_batch, self.copy])
         for button in self.findChildren(QPushButton):
             button.setAutoDefault(False)
         self.setStyleSheet("""
@@ -203,6 +230,24 @@ class CullingDialog(QDialog):
         self.browse.setObjectName("primary")
         self.run_button.setObjectName("primary")
         self.controls()
+
+    def toggle_display(self):
+        if self.worker or (not self.compact and self.selected() is None):
+            return
+        self.compact = not self.compact
+        for widget in self.secondary:
+            widget.setVisible(not self.compact)
+        if self.compact:
+            self.was_maximized = self.isMaximized()
+            self.full_button.setText("Salir · Esc")
+            self.showFullScreen()
+        else:
+            self.full_button.setText("Pantalla completa · F")
+            if self.was_maximized:
+                self.showMaximized()
+            else:
+                self.showNormal()
+            self.timer.start(60)
 
     def pick_folder(self):
         path = QFileDialog.getExistingDirectory(
@@ -256,6 +301,7 @@ class CullingDialog(QDialog):
         self.browse.setEnabled(idle)
         self.recursive.setEnabled(idle)
         self.run_button.setEnabled(idle and self.source is not None)
+        self.full_button.setEnabled(idle and (self.compact or row is not None))
         self.stop.setEnabled(not idle)
         self.recover.setEnabled(
             ready and self.selected() is not None and self.selected().status == "apartar"
@@ -349,7 +395,11 @@ class CullingDialog(QDialog):
             self.views, (row, other), ("Foto", "Alternativa"), strict=True
         ):
             caption.setText(f"{title} · {Path(r.name).name}" if r else title)
-            photo.setPixmap(preview(r, 390))
+            if title == "Alternativa":
+                self.alternative_panel.setVisible(other is not None)
+            photo.set_row(r)
+        if self.compact and row is None:
+            self.toggle_display()
         message = "Sin fotos en este filtro."
         if row:
             reason = {"similar": "Toma casi idéntica", "parpadeo": "Parpadeo confirmado"}.get(
@@ -366,6 +416,7 @@ class CullingDialog(QDialog):
                     ensure_ascii=False,
                     indent=2,
                 )
+        self.detail.setFixedHeight(105 if self.audit.isChecked() else 58)
         self.detail.setPlainText(message)
         self.controls()
 
@@ -480,7 +531,9 @@ class CullingDialog(QDialog):
             self.worker.cancel.set()
 
     def reject(self):
-        if self.worker:
+        if self.compact:
+            self.toggle_display()
+        elif self.worker:
             self.cancel()
         elif self.parent() is not None:
             super().reject()

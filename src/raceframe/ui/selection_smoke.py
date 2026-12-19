@@ -15,7 +15,7 @@ from raceframe.ui.culling_view import CullingDialog
 def run_smoke(report_path):
     app = QApplication.instance() or QApplication([])
     window = create_window()
-    window.show()
+    window.showMaximized()
     app.processEvents()
     assert isinstance(window, CullingDialog) and window.browse.isVisible()
     with TemporaryDirectory() as folder:
@@ -30,6 +30,15 @@ def run_smoke(report_path):
             app.processEvents()
         assert window.batch and window.batch.counts["revisar"] == 2, window.info.text()
         assert "Tiempo total" in window.timing.text() and "2/2" in window.timing.text()
+        window.full_button.click()
+        app.processEvents()
+        assert window.isFullScreen() and not window.alternative_panel.isVisible()
+        photo = window.views[0][1]
+        photo.render_photo()
+        assert photo.width() > window.width() * 0.9 and not photo.pixmap().isNull()
+        window.full_button.click()
+        app.processEvents()
+        assert window.isMaximized()
         window.actions["X"].click()
         window.actions["P"].click()
         window.accept_batch.click()

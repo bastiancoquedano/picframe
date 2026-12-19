@@ -106,3 +106,6 @@ RF-11. La aplicación de prueba abre exclusivamente la selección de JPEG. Permi
 
 ## Tiempo de análisis
 RF-12. Mostrar etapa, avance, tiempo transcurrido, velocidad y estimación restante cuando exista una muestra. Conservar la duración final al revisar y exportar. Distinguir cancelación y error.
+
+## Revisión ampliada
+RF-13. Abrir maximizada, adaptar la imagen al espacio y densidad de la pantalla respetando formato y orientación. Mostrar la segunda columna solo para comparar. F o doble clic amplía la revisión, Esc vuelve sin perder la selección. Mantener P, X, U y flechas.

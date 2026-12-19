@@ -46,3 +46,6 @@ Iniciar CullingDialog sin ventana padre, con selector local de carpeta y detecto
 
 ## Cronómetro
 Medir con reloj monotónico desde el inicio hasta recibir el resultado. Interpretar las dos pasadas sin duplicar fotos. Usar el ritmo de la segunda para estimar lo restante.
+
+## Revisión ampliada
+Usar vista redimensionable con lectura JPEG a demanda y pantalla completa con controles de decisión.
