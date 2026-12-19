@@ -21,13 +21,15 @@ def capture_time(exif):
     return None
 
 
-def inspect(root, row):
+def inspect(root, row, *, headers_only=False):
     with open_input(root, row.item) as stream:
-        row.sha = file_digest(stream, "sha256").hexdigest()
+        if not headers_only:
+            row.sha = file_digest(stream, "sha256").hexdigest()
         stream.seek(0)
         with Image.open(stream, formats=["JPEG"]) as im:
             ex = im.getexif()
             row.time = capture_time(ex)
             row.size = im.size[::-1] if ex.get(274, 1) in (5, 6, 7, 8) else im.size
-            im.load()
+            if not headers_only:
+                im.load()
     row.change("conservar", "Inventariada")

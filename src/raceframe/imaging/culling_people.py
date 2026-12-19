@@ -20,7 +20,7 @@ def observe(image, detector, row, params, eyes=None):
             b.width / image.width,
         ]
         score = params["weight"] * d.confidence + (1 - params["weight"]) * min(1, pos[2])
-        state = eyes(image, b) if eyes else "hidden"
+        state = eyes(image, b) if eyes else "unexamined"
         row.people.append(
             dict(
                 box=b.as_tuple(),

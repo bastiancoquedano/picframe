@@ -15,6 +15,7 @@ class Row:
     status: str = "conservar"
     sha: str = ""
     size: tuple[int, int] = (0, 0)
+    analysis_size: tuple[int, int] | None = None
     time: float | None = None
     reason: str = ""
     alternative: str | None = None

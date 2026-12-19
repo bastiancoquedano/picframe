@@ -6,7 +6,7 @@ from raceframe.imaging.discovery import discover
 from .models import Batch, Row
 
 
-def inventory(root, cancel=None, progress=lambda *_: None, recursive=True):
+def inventory(root, cancel=None, progress=lambda *_: None, recursive=True, *, headers_only=False):
     cancel = cancel or Event()
     inv = discover(root, recursive=recursive)
     batch = Batch(
@@ -18,9 +18,9 @@ def inventory(root, cancel=None, progress=lambda *_: None, recursive=True):
         if cancel.is_set():
             break
         try:
-            inspect(inv.root, row)
+            inspect(inv.root, row, headers_only=headers_only)
         except Exception as exc:
             row.change("error", str(exc))
         progress(n, len(batch.rows))
-    batch.complete = not cancel.is_set()
+    batch.complete = not headers_only and not cancel.is_set()
     return batch

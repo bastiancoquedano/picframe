@@ -1,14 +1,14 @@
 # Selección de ráfagas · versión de prueba
 
 1. Abre **Picframe Seleccion.app**. La pantalla inicial dice «Picframe / Selección». Pulsa **Elegir carpeta…** y marca **Incluir subcarpetas** solo si corresponde.
-2. Pulsa **Analizar en simulación**. Para evaluar los ojos, activa antes **Probar Vision · solo revisión**. El análisis usa el modelo local incluido. El piloto ocular requiere macOS y el puente Vision instalado o incluido en la aplicación.
+2. Pulsa **Analizar en simulación**. Para evaluar los ojos, activa antes **Vision · solo pares similares**. El análisis usa el modelo local incluido. El piloto ocular requiere macOS y el puente Vision instalado o incluido en la aplicación.
 3. Revisa **Apartadas**. Compara la foto con su alternativa directa y pulsa **Recuperar foto** si quieres incluir las dos. El filtro solo cambia lo que ves. Las tomas de **Revisar** quedan incluidas. Los archivos con errores no se copian.
 4. Verifica los totales y pulsa **Aprobar lote**. Recuperar una foto invalida la aprobación. Si vuelves a analizar o cierras la ventana se pierde la selección en memoria.
 5. Pulsa **Exportar selección…** y elige una carpeta fuera del origen. Se crea una carpeta independiente con las copias JPEG verificadas y el informe local seleccion.json. Conserva ese informe en privado y no lo subas a la galería. Los originales permanecen en su lugar. Cancelar puede dejar copias completas en una carpeta parcial. Si falla una alternativa, revisa sus dependientes y vuelve a aprobar antes de repetir.
 
 La detección de similitud compara regiones de personas en una ventana temporal corta. Las propuestas son experimentales. Cambios de encuadre, camisetas iguales y oclusiones pueden causar errores. Comprueba los descartes antes de aprobar. No hay reconocimiento de identidad entre pasadas. Los parpadeos propuestos solo se muestran para revisión y se incluyen en la copia hasta completar la validación independiente.
 
-Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-simplificada --workpath build/seleccion-simplificada packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
+Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-005 --workpath build/seleccion-005 packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
 
 ## Revisión individual
 
@@ -18,9 +18,9 @@ Apartar manualmente excluye incluso una toma única de la copia. El original per
 
 ## Tiempo de análisis
 
-El reloj comienza al pulsar Analizar en simulación. La primera mitad de la barra indica lectura de archivos y la segunda, comparación. El contador de fotos corresponde a la etapa actual. Al comparar al menos tres fotos durante un segundo o más, se muestra la velocidad de esa etapa y se estima lo que falta según su ritmo medio.
+El reloj comienza al pulsar Analizar en simulación. El primer 10 % indica lectura de cabeceras. La comparación avanza hasta el 95 %. La barra se completa al terminar de confirmar las candidatas. El contador de fotos corresponde a la etapa actual. Al comparar al menos tres fotos durante un segundo o más, se muestra la velocidad de esa etapa y se estima lo que falta según su ritmo medio.
 
-El tiempo total incluye preparación, lectura y comparación. El promedio final divide el número de entradas del lote por esa duración. Permanece visible durante la revisión y la exportación hasta cambiar de carpeta o iniciar otro análisis. Un análisis cancelado o interrumpido muestra solo el tiempo transcurrido.
+El tiempo total incluye preparación, lectura, comparación y comprobación de las candidatas. El promedio final divide el número de entradas del lote por esa duración. Permanece visible durante la revisión y la exportación hasta cambiar de carpeta o iniciar otro análisis. Un análisis cancelado o interrumpido muestra solo el tiempo transcurrido.
 
 ## Pantalla completa
 
@@ -33,3 +33,15 @@ La foto se ajusta al área disponible sin recortar ni deformar. La segunda colum
 Las detecciones débiles, la ausencia de personas, la hora de captura incierta, los cruces ambiguos y los ojos de estado dudoso quedan en **Conservadas**. No se apartan automáticamente ni justifican excluir a otra foto. El registro técnico permite revisar el motivo. Con Vision apagado no se evalúan ojos.
 
 En **Revisar** aparecen posibles parpadeos con una alternativa, decisiones manuales pendientes y problemas como un análisis fallido o una alternativa perdida. Sin revisiones, comprueba las **Apartadas** antes de aprobar. El contador de revisión no mide la calidad fotográfica.
+
+## Análisis rápido 005
+
+La aplicación compara solo entradas de igual tamaño orientado y cercanas en el tiempo. Si falta la hora de captura o una foto no tiene vecinas compatibles, se comprueba el JPEG y se conserva sin buscar personas. Se usan dos lectores, hasta cuatro trabajos de preparación en cola y un único detector con aceleración automática y respaldo CPU.
+
+El primer filtro usa una vista de hasta 1.280 píxeles de lado largo. La foto original no se modifica. Una candidata se comprueba a resolución original antes de proponer un descarte. Si las detecciones no concuerdan se conserva. El filtro reducido puede omitir similitudes. Conviene revisar las decisiones antes de aprobar.
+
+Vision sigue siendo opcional. Solo examina las fotos con alternativas confirmadas. Si indica cero fotos evaluadas, no hubo parejas aptas. Eso no demuestra que todas las personas tuvieran los ojos abiertos. Vision no descarta por parpadeo automáticamente.
+
+### Medición local frente a a5964cb
+
+M4 con MPS, 180 JPEG, un proceso por combinación y detector ya cargado. Cronometraje del motor sin exportación. En la referencia se midieron 38,25 s sin Vision y 74,50 s con Vision. Con dos lectores se midieron 4,75 s y 5,72 s respectivamente. Con uno se midieron 9,07 s y 9,23 s. Coincidieron las huellas y las decisiones, todas de conservación. Las evaluaciones oculares bajaron de 608 a cero al no haber pares aptos. Es una muestra sin descartes, no una validación de precisión ni una proyección para otros lotes.
