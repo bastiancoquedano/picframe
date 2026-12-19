@@ -1,0 +1,1 @@
+- [x] Alcance aprobado, tres historias verificables, privacidad y criterios de aceptación definidos.

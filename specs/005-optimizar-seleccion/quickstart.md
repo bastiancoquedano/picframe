@@ -1,0 +1,1 @@
+Ejecutar ruff check ., ruff format --check . y QT_QPA_PLATFORM=offscreen pytest -q con el entorno local. Probar el paquete con --bundle-smoke. Medir el mismo lote en procesos nuevos y cotejar estados, huellas y alternativas.
