@@ -23,12 +23,17 @@ def run_smoke(report_path):
         window.source = root / "input"
         window.source.mkdir()
         for i in range(2):
-            Image.new("RGB", (160, 240), "gray").save(window.source / f"{i}.jpg")
+            exif = Image.Exif()
+            exif[306] = "2026:12:20 08:30:00"
+            Image.new("RGB", (160, 240), "gray").save(window.source / f"{i}.jpg", exif=exif)
         window.controls()
+        window.eyes.setChecked(True)
         window.run_button.click()
         while window.worker:
             app.processEvents()
         assert window.batch and window.batch.counts["conservar"] == 2, window.info.text()
+        assert window.batch.parameters["pipeline"] == "005"
+        assert window.batch.rows[0].analysis_size == (160, 240)
         assert "Tiempo total" in window.timing.text() and "2/2" in window.timing.text()
         window.full_button.click()
         app.processEvents()

@@ -52,7 +52,7 @@ class CullingDialog(QDialog):
         self.worker = None
         self.batch = None
         self.icons = set()
-        self.setWindowTitle("Picframe Selección · Revisión simplificada")
+        self.setWindowTitle("Picframe Selección · Análisis rápido 005")
         self.resize(1120, 780)
         self.source = (
             Path(parent.source_edit.text()) if parent and parent.source_edit.text() else None
@@ -91,7 +91,7 @@ class CullingDialog(QDialog):
         layout.addLayout(top)
         self.run_button = QPushButton("Analizar en simulación")
         self.run_button.clicked.connect(self.run)
-        self.eyes = QCheckBox("Probar Vision · solo revisión")
+        self.eyes = QCheckBox("Vision · solo pares similares")
         self.stop = QPushButton("Cancelar")
         self.stop.clicked.connect(self.cancel)
         self.progress = QProgressBar()
@@ -466,18 +466,32 @@ class CullingDialog(QDialog):
         self.progress.setRange(0, 0)
         self.worker = TaskWorker(fn, self)
         self.worker.progress.connect(self.advance)
+        self.worker.record.connect(self.confirmation_progress)
         self.worker.result.connect(callback)
         self.worker.failed.connect(self.info.setText)
         self.worker.finished.connect(self.finished_work)
         self.controls()
         self.worker.start()
 
+    def confirmation_progress(self, details):
+        if self.clock is not None:
+            label, i, n = details
+            self.clock.stage = f"{label} · Foto {i}/{n}"
+            self.update_timing()
+
     def advance(self, i, n):
         if self.clock is not None:
             self.clock.advance(i, n, monotonic())
             self.update_timing()
         self.progress.setRange(0, 100)
-        self.progress.setValue(100 * i // max(n, 1))
+        # Reservar el último tramo para la confirmación a resolución original.
+        if self.clock is not None:
+            total = max(1, n // 2)
+            self.progress.setValue(
+                10 * i // total if i <= total else 10 + 85 * (i - total) // total
+            )
+        else:
+            self.progress.setValue(100 * i // max(n, 1))
 
     def finished_work(self):
         self.end_timing("Interrumpido")

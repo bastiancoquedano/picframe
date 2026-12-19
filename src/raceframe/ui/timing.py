@@ -20,6 +20,7 @@ class AnalysisClock:
     comparison: float | None = None
     total: int = 0
     steps: int = 0
+    stage: str = ""
 
     def advance(self, steps: int, maximum: int, now: float):
         self.total = maximum // 2
@@ -29,6 +30,8 @@ class AnalysisClock:
 
     def text(self, now: float) -> str:
         elapsed = duration(now - self.started)
+        if self.stage:
+            return f"{self.stage}   ·   Transcurrido {elapsed}"
         if not self.total:
             return f"Preparando análisis   ·   Transcurrido {elapsed}"
         if self.comparison is None:
@@ -42,7 +45,7 @@ class AnalysisClock:
             return line + "   ·   Calculando tiempo restante…"
         rate = done / interval
         remaining = duration(ceil((self.total - done) / rate))
-        return f"{line}   ·   {speed(rate)}   ·   Restante estimado {remaining}"
+        return f"{line}   ·   {speed(rate)}   ·   Restante de comparación {remaining}"
 
     def finish(self, now: float, state: str, count: int | None = None) -> str:
         elapsed = max(now - self.started, 0)

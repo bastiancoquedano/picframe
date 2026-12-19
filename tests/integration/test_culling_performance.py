@@ -121,3 +121,27 @@ def test_confirmation_progress_and_cancellation(tmp_path):
     b = analyze(tmp_path, spy, eyes=spy.eyes, cancel=stop, phase=phase)
     assert "Confirmando" in phases and "Vision" in phases
     assert not b.complete and not spy.calls
+
+
+def test_ui_confirmation_counter(qtbot, tmp_path):
+    from raceframe.ui.__main__ import create_window
+
+    burst(tmp_path, 3)
+    dialog = create_window()
+    qtbot.addWidget(dialog)
+    dialog.source = tmp_path
+    dialog.detector_factory = lambda *_: Spy()
+    phases = []
+    receive = dialog.confirmation_progress
+
+    def record(args):
+        phases.append(args)
+        receive(args)
+
+    dialog.confirmation_progress = record
+    dialog.run()
+    qtbot.waitUntil(lambda: dialog.worker is None, timeout=10000)
+    assert phases[-1] == ("Confirmando", 3, 3)
+    assert dialog.progress.value() == 100
+    assert "Tiempo total" in dialog.timing.text()
+    assert dialog.batch.counts["apartar"] == 2

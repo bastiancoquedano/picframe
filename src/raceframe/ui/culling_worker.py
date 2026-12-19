@@ -14,6 +14,14 @@ def analysis_job(source, weights, config, factory, use_eyes):
                 eyes = VisionEyes()
             except (ImportError, RuntimeError, LookupError):
                 pass
-        return analyze(source, detector, cancel, progress, eyes=eyes, recursive=config.recursive)
+        return analyze(
+            source,
+            detector,
+            cancel,
+            progress,
+            eyes=eyes,
+            recursive=config.recursive,
+            phase=lambda *args: record(args),
+        )
 
     return run
