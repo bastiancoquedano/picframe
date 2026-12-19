@@ -1,10 +1,16 @@
 # Picframe
 
+## Prueba de selección fotográfica
+
+En esta rama, el escritorio abre directamente **Picframe Selección**. Usa **Elegir carpeta…** para empezar. Consulta la [guía de selección](docs/seleccion.md). Los descartes por parpadeo siguen deshabilitados mientras se valida el análisis ocular.
+
+## Versión anterior y herramientas de encuadre
+
 Aplicación local para mejorar el encuadre de fotografías JPG/JPEG en macOS Apple Silicon.
 Detecta personas, animales o vehículos, selecciona un protagonista o protege un grupo y
 exporta a una carpeta independiente, sin modificar originales.
 
-## Estado actual
+### Escritorio anterior
 
 **Picframe 0.3.2 ya tiene interfaz de escritorio**, además del CLI.
 La aplicación local está en `dist/Picframe.app`: abrir con doble clic en Finder.

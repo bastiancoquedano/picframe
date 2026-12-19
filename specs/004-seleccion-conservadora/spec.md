@@ -100,3 +100,6 @@ Quedan fuera el descarte independiente por desenfoque, la lectura de dorsales, l
 ## Revisión individual · 18 de diciembre
 
 RF-10. Desde Revisar, decidir Conservar (P), Apartar (X) o Pendiente (U) y avanzar. Las flechas navegan. Solo una acción manual explícita puede excluir sin alternativa, incluso una toma única. Permitir recuperarla, registrar el origen manual, invalidar la aprobación y reponer para revisión las propuestas automáticas que pierdan su alternativa. RF-02 y RF-05 rigen las propuestas automáticas. Las pendientes siguen incluidas.
+
+## Inicio independiente · 19 de diciembre
+RF-11. La aplicación de prueba abre exclusivamente la selección de JPEG. Permite elegir carpeta, analizar, revisar y exportar desde la misma ventana sin pasar por encuadre.

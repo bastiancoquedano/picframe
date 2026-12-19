@@ -85,3 +85,29 @@ def test_review_493(qtbot, tmp_path):
     d.filters.setCurrentIndex(0)
     d.recover.click()
     assert not d.copy.isEnabled() and b.counts["apartar"] == 0
+
+
+def test_standalone_selection(qtbot, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog
+
+    from raceframe.ui.__main__ import create_window
+    from tests.fixtures.culling import burst
+
+    class Detector:
+        def detect(self, image):
+            return ()
+
+    burst(tmp_path, 3)
+    d = create_window()
+    qtbot.addWidget(d)
+    d.show()
+    assert isinstance(d, CullingDialog) and not d.parent()
+    assert not d.run_button.isEnabled()
+    d.detector_factory = lambda *_: Detector()
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *_: str(tmp_path))
+    d.browse.click()
+    d.run_button.click()
+    qtbot.waitUntil(lambda: d.worker is None, timeout=10000)
+    assert d.listing.count() == 3 and d.actions["P"].isEnabled()
+    d.actions["P"].click()
+    assert d.listing.count() == 2

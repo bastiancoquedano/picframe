@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QListWidget,
     QListWidgetItem,
+    QMessageBox,
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
@@ -24,6 +25,7 @@ from raceframe.core.culling.approval import approve, current, decide, restore
 from raceframe.export.culling import export
 
 from .culling_worker import analysis_job
+from .resources import model_path
 from .workers import TaskWorker
 
 
@@ -46,11 +48,38 @@ class CullingDialog(QDialog):
         self.worker = None
         self.batch = None
         self.icons = set()
-        self.setWindowTitle("Picframe · Selección conservadora")
-        self.resize(1080, 720)
+        self.setWindowTitle("Picframe Selección · Revisión de fotos")
+        self.resize(1120, 780)
+        self.source = (
+            Path(parent.source_edit.text()) if parent and parent.source_edit.text() else None
+        )
+        self.weights = Path(parent.model_edit.text()) if parent else model_path()
+        self.detector_factory = parent.detector_factory if parent else None
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 16, 18, 16)
+        header = QHBoxLayout()
+        layout.addLayout(header)
+        title = QLabel("Picframe  /  Selección")
+        title.setStyleSheet("font-size:20px;font-weight:bold")
+        header.addWidget(title)
+        header.addStretch()
+        self.browse = QPushButton("Elegir carpeta…")
+        self.browse.clicked.connect(self.pick_folder)
+        header.addWidget(self.browse)
+        self.recursive = QCheckBox("Incluir subcarpetas")
+        if parent:
+            self.recursive.setChecked(parent.recursive.isChecked())
+        header.addWidget(self.recursive)
+        self.folder = QLabel(
+            str(self.source)
+            if self.source
+            else "Elige una carpeta con fotos JPG o JPEG para comenzar."
+        )
+        self.folder.setWordWrap(True)
+        self.folder.setTextFormat(Qt.PlainText)
+        layout.addWidget(self.folder)
         self.info = QLabel(
-            "Elige el origen en la ventana principal. El análisis no modifica las fotos."
+            "La selección no modifica tus originales. Exportar crea copias independientes."
         )
         self.info.setWordWrap(True)
         layout.addWidget(self.info)
@@ -153,7 +182,48 @@ class CullingDialog(QDialog):
         ):
             bottom.addWidget(widget)
             widget.clicked.connect(slot)
+        for button in self.findChildren(QPushButton):
+            button.setAutoDefault(False)
+        self.setStyleSheet("""
+            QPushButton {padding:6px 10px; border-radius:6px; border:1px solid #77828f;}
+            QPushButton:enabled:hover {border-color:#3aa98c;}
+            QPushButton#primary:enabled {background:#13785e;color:white;}
+            QListWidget::item:selected {background:#156d63;color:white;}
+        """)
+        self.browse.setObjectName("primary")
+        self.run_button.setObjectName("primary")
         self.controls()
+
+    def pick_folder(self):
+        path = QFileDialog.getExistingDirectory(
+            self, "Elegir carpeta de fotografías", str(self.source or Path.home())
+        )
+        if not path:
+            return
+        if self.batch and self.batch.revision and not self.confirm_reset():
+            return
+        self.source = Path(path)
+        self.folder.setText(path)
+        self.timer.stop()
+        self.listing.clear()
+        self.icons.clear()
+        self.batch = None
+        self.summary.clear()
+        self.info.setText("Pulsa Analizar en simulación para revisar las fotos de esta carpeta.")
+        self.progress.reset()
+        self.controls()
+
+    def confirm_reset(self):
+        return (
+            QMessageBox.question(
+                self,
+                "Cambiar selección",
+                "Se perderán las decisiones de esta sesión. ¿Continuar?",
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            )
+            == QMessageBox.Yes
+        )
 
     def controls(self):
         idle = self.worker is None
@@ -172,6 +242,9 @@ class CullingDialog(QDialog):
         self.actions["Right"].setEnabled(
             idle and self.listing.currentRow() + 1 < self.listing.count()
         )
+        self.browse.setEnabled(idle)
+        self.recursive.setEnabled(idle)
+        self.run_button.setEnabled(idle and self.source is not None)
         self.stop.setEnabled(not idle)
         self.recover.setEnabled(
             ready and self.selected() is not None and self.selected().status == "apartar"
@@ -330,23 +403,23 @@ class CullingDialog(QDialog):
         self.controls()
 
     def run(self):
-        parent = self.parent()
-        if not parent or not parent.source_edit.text().strip():
-            self.info.setText("Selecciona primero una carpeta de origen en la ventana principal.")
+        if not self.source or self.worker:
+            return
+        if self.batch and self.batch.revision and not self.confirm_reset():
             return
         from raceframe.config import Config
 
-        config = Config(recursive=parent.recursive.isChecked(), device="auto")
+        config = Config(recursive=self.recursive.isChecked(), device="auto")
         if self.batch:
             self.batch.complete = False
             self.batch.approval = None
         self.info.setText("Analizando en el equipo…")
         self.start(
             analysis_job(
-                Path(parent.source_edit.text()),
-                Path(parent.model_edit.text()),
+                self.source,
+                self.weights,
                 config,
-                parent.detector_factory,
+                self.detector_factory,
                 self.eyes.isChecked(),
             ),
             self.loaded,
@@ -375,7 +448,7 @@ class CullingDialog(QDialog):
     def reject(self):
         if self.worker:
             self.cancel()
-        else:
+        elif self.parent() is not None:
             super().reject()
 
     def closeEvent(self, event):
@@ -383,4 +456,4 @@ class CullingDialog(QDialog):
             self.cancel()
             event.ignore()
         else:
-            super().closeEvent(event)
+            event.accept()

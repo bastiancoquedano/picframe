@@ -5,14 +5,18 @@ import sys
 from PySide6.QtWidgets import QApplication
 
 from raceframe import __version__
-from raceframe.ui.window import MainWindow
+from raceframe.ui.culling_view import CullingDialog
+
+
+def create_window():
+    return CullingDialog()
 
 
 def main():
     app = QApplication.instance() or QApplication(sys.argv)
-    app.setApplicationName("Picframe")
+    app.setApplicationName("Picframe Selección")
     app.setApplicationVersion(__version__)
-    window = MainWindow()
+    window = create_window()
     window.show()
     return app.exec()
 

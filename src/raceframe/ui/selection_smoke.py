@@ -1,0 +1,39 @@
+"""Prueba de inicio del paquete de selección con imágenes sintéticas."""
+
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+from PySide6.QtWidgets import QApplication
+
+from raceframe.export.culling import export
+from raceframe.ui.__main__ import create_window
+from raceframe.ui.culling_view import CullingDialog
+
+
+def run_smoke(report_path):
+    app = QApplication.instance() or QApplication([])
+    window = create_window()
+    window.show()
+    app.processEvents()
+    assert isinstance(window, CullingDialog) and window.browse.isVisible()
+    with TemporaryDirectory() as folder:
+        root = Path(folder)
+        window.source = root / "input"
+        window.source.mkdir()
+        for i in range(2):
+            Image.new("RGB", (160, 240), "gray").save(window.source / f"{i}.jpg")
+        window.controls()
+        window.run_button.click()
+        while window.worker:
+            app.processEvents()
+        assert window.batch and window.batch.counts["revisar"] == 2, window.info.text()
+        window.actions["X"].click()
+        window.actions["P"].click()
+        window.accept_batch.click()
+        dest, ok = export(window.batch, root)
+        assert ok and len(list(dest.glob("*.jpg"))) == 1
+        assert len(list(window.source.glob("*.jpg"))) == 2
+        Path(report_path).write_text(json.dumps(dict(selection=True, originals=2, copies=1)))
+    window.close()

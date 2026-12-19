@@ -21,8 +21,6 @@ a = Analysis(
     binaries=[],
     datas=package_metadata + [
         (str(project / "models/yolo11n.pt"), "models"),
-        (str(project / ".runtime/exiftool/exiftool"), "exiftool"),
-        (str(project / ".runtime/exiftool/lib"), "exiftool/lib"),
     ],
     hiddenimports=hidden,
     hookspath=[str(project / "packaging/hooks")],
@@ -60,11 +58,11 @@ exe = EXE(
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="Picframe")
 app = BUNDLE(
     coll,
-    name="Picframe Rafagas.app",
-    bundle_identifier="cl.picframe.desktop.rafagas004.review",
+    name="Picframe Seleccion.app",
+    bundle_identifier="cl.picframe.seleccion004",
     info_plist={
-        "CFBundleName": "Picframe Rafagas",
-        "CFBundleDisplayName": "Picframe Ráfagas",
+        "CFBundleName": "Picframe Seleccion",
+        "CFBundleDisplayName": "Picframe Selección",
         "CFBundleShortVersionString": "0.3.2",
         "NSHighResolutionCapable": True,
     },

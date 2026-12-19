@@ -10,7 +10,7 @@ def main():
     if sys.platform != "darwin":
         raise SystemExit("La app macOS se construye en macOS")
     root = Path(__file__).resolve().parents[1]
-    for path in (root / "models/yolo11n.pt", root / ".runtime/exiftool/exiftool"):
+    for path in (root / "models/yolo11n.pt",):
         if not path.is_file():
             raise SystemExit(f"Falta recurso preparado: {path.name}")
     runtime = root / ".runtime"
@@ -45,11 +45,11 @@ def main():
     if result.returncode:
         print(log.read_text()[-9000:])
         raise SystemExit(result.returncode)
-    resources = root / "dist/Picframe Rafagas.app/Contents/Resources"
+    resources = root / "dist/Picframe Seleccion.app/Contents/Resources"
     for package in ("ultralytics", "torch", "torchvision", "opencv_python", "numpy", "pillow"):
         if not list(resources.glob(package + "-*.dist-info")):
             raise SystemExit("Faltan metadatos de dependencia en el bundle: " + package)
-    print(root / "dist/Picframe Rafagas.app")
+    print(root / "dist/Picframe Seleccion.app")
 
 
 if __name__ == "__main__":

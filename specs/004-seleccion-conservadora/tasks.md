@@ -108,3 +108,7 @@ El primer incremento comprende T001–T017 y permite evaluar la similitud en sim
 - [X] T040 [US3] Probar RF-10 en tests/integration/test_culling_ui.py y tests/integration/test_culling_export.py.
 - [X] T041 [US3] Aplicar decisiones reversibles en src/raceframe/core/culling/approval.py y src/raceframe/core/culling/invariants.py.
 - [X] T042 [US3] Agregar controles, avance y navegación en src/raceframe/ui/culling_view.py.
+
+- [X] T043 [US3] Probar inicio independiente y análisis en tests/integration/test_culling_ui.py.
+- [X] T044 [US3] Arrancar en selección y elegir origen desde src/raceframe/ui/culling_view.py.
+- [X] T045 [US3] Verificar el paquete de selección independiente en packaging/raceframe.spec.

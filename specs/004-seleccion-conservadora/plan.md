@@ -40,3 +40,6 @@ Diseño compatible sin excepciones. La validación real, el rendimiento y la via
 ## Revisión individual
 
 Aplicar RF-10 desde la vista de selección a través de approval.py. Validar el flujo con 493 entradas, 81 en revisión y una exportación de control.
+
+## Inicio independiente
+Iniciar CullingDialog sin ventana padre, con selector local de carpeta y detector incluido. Conservar la interfaz histórica fuera del paquete de selección.
