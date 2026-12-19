@@ -12,7 +12,7 @@ class VisionEyes:
 
         self.vn = Vision
         self.ns = Foundation
-        self.version = f"Vision-{version('pyobjc-framework-Vision')}-{platform.mac_ver()[0]}-v2"
+        self.version = f"Vision-{version('pyobjc-framework-Vision')}-{platform.mac_ver()[0]}-v3"
 
     def __call__(self, image, box):
         import objc
@@ -20,16 +20,27 @@ class VisionEyes:
         with objc.autorelease_pool():
             return self.measure(image, box)
 
-    def measure(self, image, box):
+    def review(self, image, box):
+        """La asimetría de párpados solo permite sugerir una revisión."""
+        import objc
+
+        with objc.autorelease_pool():
+            return self.measure(image, box, review=True)
+
+    def measure(self, image, box, review=False):
         if box.width < 65 or box.height < 110:
             return "hidden"
         for fraction in (0.48, 0.65, 0.80):
-            result = self.measure_region(image, box, fraction)
+            result = (
+                self.measure_region(image, box, fraction, review=True)
+                if review
+                else self.measure_region(image, box, fraction)
+            )
             if result is not None:
                 return result
         return "hidden"
 
-    def measure_region(self, image, box, fraction):
+    def measure_region(self, image, box, fraction, *, review=False):
         region = image.crop(
             (round(box.x1), round(box.y1), round(box.x2), round(box.y1 + box.height * fraction))
         )
@@ -74,4 +85,6 @@ class VisionEyes:
             return "open"
         if max(ratios) < 0.09:
             return "closed"
+        if review and min(ratios) < 0.10 and max(ratios) < 0.24:
+            return "possible"
         return "uncertain"

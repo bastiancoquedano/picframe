@@ -1,6 +1,6 @@
 # Selección de ráfagas · versión de prueba
 
-## Carrera 006
+## Carrera 006.1
 
 Empieza por una carpeta de originales. No incluyas exportaciones ni mezcles carpetas de fotos editadas si buscas comparar ráfagas. Los archivos originales nunca se eliminan.
 
@@ -9,17 +9,23 @@ Empieza por una carpeta de originales. No incluyas exportaciones ni mezcles carp
 - **Revisar** muestra la candidata a la izquierda. P mantiene ambas, X excluye la izquierda y U deja la decisión pendiente. Las pendientes se incluyen. Usa **Deshacer** o **⌘Z** antes de exportar para revertir la última decisión. Revisa también **Apartadas**. Las copias exactas sin hora se pueden identificar por la huella del archivo completo.
 - Comprueba el total de incluidas y los errores antes de aprobar. Las decisiones no se guardan entre sesiones. Conserva la tarjeta de memoria hasta comprobar las copias.
 
+### Revisión de parpadeos
+
+Activa **Vision · revisar parpadeos** antes del análisis. La búsqueda adicional funciona aunque «Más pares» esté desactivado. Comprueba hasta dos tomas consecutivas a la vez, separadas por un máximo de 0,22 s, con una figura principal clara, posición y aspecto compatibles. Permite personas muy pequeñas al fondo. Evita grupos de tamaño parecido. Si un ojo parece cerrado y la otra foto muestra ambos abiertos, ofrece una comparación en **Parpadeos** y **Revisar**. Un gesto, la sombra o un guiño también pueden provocar esta sugerencia.
+
+Ambas fotos se incluyen por defecto. Pulsa **X** para excluir manualmente la izquierda, **P** para conservar ambas o **U** para dejar la decisión pendiente. Las alertas no prueban que el corredor estuviera parpadeando. Para ver este cambio hay que analizar la carpeta de nuevo.
+
 ## Pasos
 
 1. Abre **Picframe Seleccion.app**. La pantalla inicial dice «Picframe / Selección». Pulsa **Elegir carpeta…** y marca **Incluir subcarpetas** solo si corresponde.
-2. Pulsa **Analizar fotos**. Para evaluar los ojos, activa antes **Vision · solo pares similares**. El análisis usa el modelo local incluido. El piloto ocular requiere macOS y el puente Vision instalado o incluido en la aplicación.
+2. Pulsa **Analizar fotos**. Para evaluar los ojos, activa antes **Vision · revisar parpadeos**. El análisis usa el modelo local incluido. El piloto ocular requiere macOS y el puente Vision instalado o incluido en la aplicación.
 3. Revisa **Apartadas**. Compara la foto con su alternativa directa y pulsa **Recuperar foto** si quieres incluir las dos. El filtro solo cambia lo que ves. Las tomas de **Revisar** quedan incluidas. Los archivos con errores no se copian.
 4. Verifica los totales y pulsa **Aprobar lote**. Recuperar una foto invalida la aprobación. Si vuelves a analizar o cierras la ventana se pierde la selección en memoria.
 5. Pulsa **Exportar selección…** y elige una carpeta fuera del origen. Se crea una carpeta independiente con las copias JPEG verificadas y el informe local seleccion.json. Conserva ese informe en privado y no lo subas a la galería. Los originales permanecen en su lugar. Cancelar puede dejar copias completas en una carpeta parcial. Si falla una alternativa, revisa sus dependientes y vuelve a aprobar antes de repetir.
 
 La detección de similitud compara regiones de personas en una ventana temporal corta. Las propuestas son experimentales. Cambios de encuadre, camisetas iguales y oclusiones pueden causar errores. Comprueba los descartes antes de aprobar. No hay reconocimiento de identidad entre pasadas. Los parpadeos propuestos solo se muestran para revisión y se incluyen en la copia hasta completar la validación independiente.
 
-Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-006 --workpath build/seleccion-006 packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
+Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-006-1 --workpath build/seleccion-006-1 packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
 
 ## Revisión individual
 

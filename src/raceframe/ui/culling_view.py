@@ -54,7 +54,7 @@ class CullingDialog(QDialog):
         self.icons = set()
         self.last_choice = None
         self.exported_revision = None
-        self.setWindowTitle("Picframe Selección · Carrera 006")
+        self.setWindowTitle("Picframe Selección · Carrera 006.1")
         self.resize(1120, 780)
         self.source = (
             Path(parent.source_edit.text()) if parent and parent.source_edit.text() else None
@@ -93,7 +93,7 @@ class CullingDialog(QDialog):
         layout.addLayout(top)
         self.run_button = QPushButton("Analizar fotos")
         self.run_button.clicked.connect(self.run)
-        self.eyes = QCheckBox("Vision · solo pares similares")
+        self.eyes = QCheckBox("Vision · revisar parpadeos")
         self.more_pairs = QCheckBox("Más pares")
         self.more_pairs.setToolTip(
             "Sugiere tomas similares sin apartarlas. Ambas se incluyen hasta que decidas."

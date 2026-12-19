@@ -5,6 +5,7 @@ from raceframe.core.models import Box
 from raceframe.imaging.culling_decode import decode, prepared
 from raceframe.imaging.culling_people import associate, observe
 
+from .eye_review import nearby, suggest_blinks
 from .eyes import validated
 from .review import exact_copies, propose
 from .session import inventory
@@ -168,6 +169,8 @@ def analyze(
     prior, active = pairs_for(rows, p)
     cache = {}
     candidates = defaultdict(list)
+    ocular_pairs = []
+    extra_review = callable(getattr(eyes, "review", None))
     for j, b, image in prepared(batch.root, rows, active, cancel, workers):
         cache.pop(j - p["limit"] - 1, None)
         if image is not None:
@@ -185,6 +188,8 @@ def analyze(
         for i in prior.get(j, []):
             if i not in cache or j not in cache:
                 continue
+            if extra_review and i + 1 == j and nearby(rows[i], b, cache[i], cache[j]):
+                ocular_pairs.append((i, j))
             match = compare_pair(rows[i], b, cache[i], cache[j], p)
             if match:
                 candidates[j].append((i, match[1]))
@@ -197,14 +202,18 @@ def analyze(
         check_eyes(batch.root, rows, edges, eyes, cancel, phase)
     if cancel.is_set():
         return batch
-    if eyes is not None:
-        examined = sum(any(x["eyes"] != "unexamined" for x in r.people) for r in rows)
-        batch.warnings.append(f"Vision evaluó {examined} de {len(rows)} fotos.")
     strict = {i: [(j, e) for j, e in links if not e["suggestion"]] for i, links in edges.items()}
     select(rows, strict, enabled)
     exact_copies(rows)
     if suggestions:
         propose(rows, edges)
+    if extra_review:
+        suggest_blinks(batch.root, rows, ocular_pairs, eyes, cancel, phase)
+    if cancel.is_set():
+        return batch
+    if eyes is not None:
+        examined = sum(any(x["eyes"] != "unexamined" for x in r.people) for r in rows)
+        batch.warnings.append(f"Vision evaluó {examined} de {len(rows)} fotos.")
     batch.stats = {
         "temporal": len(active),
         "pairs": sum(map(len, edges.values())) // 2,
