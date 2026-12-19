@@ -110,4 +110,4 @@ def test_standalone_selection(qtbot, tmp_path, monkeypatch):
     qtbot.waitUntil(lambda: d.worker is None, timeout=10000)
     assert d.listing.count() == 3 and d.actions["P"].isEnabled()
     d.actions["P"].click()
-    assert d.listing.count() == 2
+    assert d.listing.count() == 3 and d.selected() is d.batch.rows[1]

@@ -8,7 +8,7 @@
 
 La detección de similitud compara regiones de personas en una ventana temporal corta. Las propuestas son experimentales. Cambios de encuadre, camisetas iguales y oclusiones pueden causar errores. Comprueba los descartes antes de aprobar. No hay reconocimiento de identidad entre pasadas. Los parpadeos propuestos solo se muestran para revisión y se incluyen en la copia hasta completar la validación independiente.
 
-Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-ampliada --workpath build/seleccion-ampliada packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
+Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-simplificada --workpath build/seleccion-simplificada packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
 
 ## Revisión individual
 
@@ -27,3 +27,9 @@ El tiempo total incluye preparación, lectura y comparación. El promedio final 
 La ventana se abre maximizada. Con una foto seleccionada, pulsa **F**, haz doble clic en la imagen o usa **Pantalla completa**. La lista y los ajustes se ocultan y las decisiones siguen disponibles. Usa las flechas para navegar, **P** para conservar, **X** para apartar y **U** para dejar pendiente. **Esc** o **F** vuelve a la vista anterior. Si el filtro queda vacío, la aplicación vuelve a mostrar la lista.
 
 La foto se ajusta al área disponible sin recortar ni deformar. La segunda columna solo aparece si hay una toma alternativa.
+
+## Qué requiere revisión
+
+Las detecciones débiles, la ausencia de personas, la hora de captura incierta, los cruces ambiguos y los ojos de estado dudoso quedan en **Conservadas**. No se apartan automáticamente ni justifican excluir a otra foto. El registro técnico permite revisar el motivo. Con Vision apagado no se evalúan ojos.
+
+En **Revisar** aparecen posibles parpadeos con una alternativa, decisiones manuales pendientes y problemas como un análisis fallido o una alternativa perdida. Sin revisiones, comprueba las **Apartadas** antes de aprobar. El contador de revisión no mide la calidad fotográfica.

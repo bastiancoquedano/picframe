@@ -28,7 +28,7 @@ def run_smoke(report_path):
         window.run_button.click()
         while window.worker:
             app.processEvents()
-        assert window.batch and window.batch.counts["revisar"] == 2, window.info.text()
+        assert window.batch and window.batch.counts["conservar"] == 2, window.info.text()
         assert "Tiempo total" in window.timing.text() and "2/2" in window.timing.text()
         window.full_button.click()
         app.processEvents()

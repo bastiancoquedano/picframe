@@ -18,11 +18,11 @@ def select(rows, edges, enabled=False):
     protected = set()
     for i, links in edges.items():
         a = rows[i]
-        if a.status != "conservar" or not all(x.get("eyes") == "open" for x in a.people):
+        if not a.comparable or not all(x.get("eyes") == "open" for x in a.people):
             continue
         for j, evidence in links:
             b = rows[j]
-            if b.status != "conservar":
+            if not b.comparable:
                 continue
             if replacement(
                 [x["eyes"] for x in b.people],
@@ -38,7 +38,7 @@ def select(rows, edges, enabled=False):
                     b.change("revisar", "Posible parpadeo · sin validar")
     for i in sorted(edges, key=lambda i: quality(rows[i])):
         a = rows[i]
-        if a.status != "conservar":
+        if not a.comparable:
             continue
         for j, evidence in edges[i]:
             b = rows[j]
@@ -48,7 +48,7 @@ def select(rows, edges, enabled=False):
                 a.people[x].get("eyes") != b.people[y].get("eyes") for x, y, _ in evidence["match"]
             ):
                 continue
-            if b.status == "conservar":
+            if b.comparable:
                 b.evidence = evidence
                 b.reject(a, "similar")
     reconcile(rows)

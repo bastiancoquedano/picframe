@@ -1,6 +1,6 @@
 def reconcile(rows):
     """Validar contra una instantánea para impedir que el orden oculte ciclos."""
-    kept = {r.name: r for r in rows if r.status == "conservar"}
+    kept = {r.name: r for r in rows if r.comparable}
     changed = False
     for r in rows:
         if r.status != "apartar":
@@ -9,7 +9,8 @@ def reconcile(rows):
             continue
         other = kept.get(r.alternative)
         if (
-            other is None
+            r.protected
+            or other is None
             or not r.people
             or len(r.people) != len(other.people)
             or r.reason not in {"similar", "parpadeo"}

@@ -118,3 +118,6 @@ El primer incremento comprende T001–T017 y permite evaluar la similitud en sim
 
 - [X] T048 [US3] Probar escalado, orientación y pantalla completa en tests/integration/test_culling_display.py.
 - [X] T049 [US3] Adaptar src/raceframe/ui/culling_view.py y comprobar el paquete en macOS.
+
+- [X] T050 [US3] Probar incertidumbre de personas y ojos en tests/unit/test_culling_similarity.py.
+- [X] T051 [US3] Proteger sin marcar revisión en src/raceframe/core/culling/analysis.py y validar la aplicación.

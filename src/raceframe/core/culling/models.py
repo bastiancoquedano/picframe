@@ -25,6 +25,17 @@ class Row:
     manual_exclusion: bool = False
     evidence: dict = field(default_factory=dict)
 
+    protected: bool = False
+
+    @property
+    def comparable(self):
+        return self.status == "conservar" and not self.protected
+
+    def protect(self, reason):
+        self.protected = True
+        self.warnings.append(reason)
+        self.change("conservar", reason)
+
     def change(self, status, reason="", alternative=None):
         self.manual_exclusion = False
         self.status, self.reason, self.alternative = status, reason, alternative

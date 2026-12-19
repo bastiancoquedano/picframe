@@ -64,12 +64,12 @@ def analyze(
             i, _ = pair
             pair = next(pairs, None)
             a = rows[i]
-            if a.status != "conservar" or b.status != "conservar":
+            if not a.comparable or not b.comparable:
                 continue
             match = associate(a, b, cache[i], cache[j], p)
             if match == "ambiguous":
-                a.change("revisar", "Cruce ambiguo")
-                b.change("revisar", "Cruce ambiguo")
+                a.protect("No se pudo confirmar que fueran los mismos corredores")
+                b.protect("No se pudo confirmar que fueran los mismos corredores")
             elif match and all(
                 all(v <= t for v, t in zip(d, p["regions"], strict=True)) for _, _, d in match
             ):

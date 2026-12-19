@@ -37,7 +37,7 @@ def test_culling_no_person(tmp_path):
         def detect(self, image):
             return ()
 
-    assert analyze(tmp_path, Empty()).counts["revisar"] == 5
+    assert analyze(tmp_path, Empty()).counts["conservar"] == 5
 
 
 def test_culling_nontransitive():
@@ -56,4 +56,32 @@ def test_culling_crossing(tmp_path):
             return Detector().detect(image) * 2
 
     burst(tmp_path, 2)
-    assert analyze(tmp_path, Twins()).counts["revisar"] == 2
+    assert analyze(tmp_path, Twins()).counts["conservar"] == 2
+
+
+def test_culling_secondary_runner(tmp_path):
+    class Group:
+        def detect(self, image):
+            return (*Detector().detect(image), Detection(1, Box(1, 1, 8, 20), 0.38))
+
+    burst(tmp_path, 2)
+    batch = analyze(tmp_path, Group())
+    assert batch.counts == {"conservar": 2}
+    assert all(r.protected and "ojos" not in r.reason for r in batch.rows)
+
+
+def test_uncertain_eyes_and_hidden_eyes(tmp_path):
+    burst(tmp_path, 2)
+    batch = analyze(tmp_path, Detector(), eyes=lambda *_: "uncertain")
+    assert batch.counts == {"conservar": 2}
+    assert all(r.protected for r in batch.rows)
+    assert analyze(tmp_path, Detector(), eyes=lambda *_: "hidden").counts["apartar"] == 1
+
+
+def test_late_ambiguity_protects_both_ends(tmp_path, monkeypatch):
+    burst(tmp_path, 3)
+    matches = iter([[(0, 0, [0] * 4)], "ambiguous"])
+    monkeypatch.setattr("raceframe.core.culling.analysis.associate", lambda *_: next(matches))
+    batch = analyze(tmp_path, Detector())
+    assert batch.counts == {"conservar": 3}
+    assert batch.rows[0].protected and batch.rows[2].protected

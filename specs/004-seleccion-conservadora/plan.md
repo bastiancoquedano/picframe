@@ -49,3 +49,5 @@ Medir con reloj monotónico desde el inicio hasta recibir el resultado. Interpre
 
 ## Revisión ampliada
 Usar vista redimensionable con lectura JPEG a demanda y pantalla completa con controles de decisión.
+
+Separar la protección de una foto del estado visible y comprobarla en asociación y selección final.

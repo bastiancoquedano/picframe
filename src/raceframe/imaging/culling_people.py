@@ -32,14 +32,16 @@ def observe(image, detector, row, params, eyes=None):
             )
         )
         features.append(pixels)
-    if (
-        not features
-        or row.warnings
-        or any(p["score"] < params["score"] or p["eyes"] == "uncertain" for p in row.people)
-    ):
-        row.change("revisar", "Sin detecciones" if not features else "Detección o cierre incierto")
+    if row.warnings:
+        row.protect("Se detectó una región incompleta")
+    elif not features:
+        row.protect("No se identificaron personas con suficiente confianza")
+    elif any(person["score"] < params["score"] for person in row.people):
+        row.protect("Una persona no se detectó con suficiente confianza")
+    elif any(person["eyes"] == "uncertain" for person in row.people):
+        row.protect("No se pudo confirmar un parpadeo")
     elif row.time is None:
-        row.change("revisar", "Sin hora de captura fiable")
+        row.protect("Sin hora de captura fiable")
     else:
         row.change("conservar", "Sin sustituto confirmado")
     return features

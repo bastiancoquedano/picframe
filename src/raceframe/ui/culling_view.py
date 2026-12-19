@@ -52,7 +52,7 @@ class CullingDialog(QDialog):
         self.worker = None
         self.batch = None
         self.icons = set()
-        self.setWindowTitle("Picframe Selección · Revisión ampliada")
+        self.setWindowTitle("Picframe Selección · Revisión simplificada")
         self.resize(1120, 780)
         self.source = (
             Path(parent.source_edit.text()) if parent and parent.source_edit.text() else None
@@ -337,6 +337,8 @@ class CullingDialog(QDialog):
             if batch.complete
             else "Análisis cancelado. Lote incompleto."
         )
+        if batch.complete and batch.rows and not batch.counts["revisar"]:
+            self.info.setText("Sin fotos para revisar. " + self.info.text())
         self.filters.setCurrentIndex(
             3 if batch.counts["revisar"] else (0 if batch.counts["apartar"] else 6)
         )
