@@ -61,7 +61,7 @@ class CullingDialog(QDialog):
         self.icons = set()
         self.last_choice = None
         self.exported_revision = None
-        self.setWindowTitle("Picframe Selección · Carrera 006.3")
+        self.setWindowTitle("Picframe Selección · Carrera 006.4")
         self.resize(1120, 780)
         self.source = (
             Path(parent.source_edit.text()) if parent and parent.source_edit.text() else None
@@ -94,6 +94,7 @@ class CullingDialog(QDialog):
         self.info = QLabel(
             "La selección no modifica tus originales. Exportar crea copias independientes."
         )
+        self.info.setTextFormat(Qt.PlainText)
         self.info.setWordWrap(True)
         layout.addWidget(self.info)
         top = QHBoxLayout()
@@ -190,8 +191,9 @@ class CullingDialog(QDialog):
             shortcut.activated.connect(button.click)
             actions.addWidget(button)
             self.actions[key] = button
-        self.only_left = QPushButton("Solo izquierda · 1")
+        self.only_left = QPushButton("Mantener izquierda · 1")
         self.only_left.clicked.connect(lambda: self.choose("left"))
+        self.only_left.setToolTip("Exportar la izquierda y apartar la derecha")
         self.only_left.hide()
         self.other = None
         actions.insertWidget(1, self.only_left)
@@ -415,6 +417,21 @@ class CullingDialog(QDialog):
         else:
             self.summary.clear()
 
+    @staticmethod
+    def status_label(row):
+        return {
+            "apartar": "Apartada · no se exporta",
+            "conservar": "Incluida",
+            "revisar": "En revisión · incluida",
+            "error": "Error · no se exporta",
+            "pendiente": "Sin analizar",
+        }[row.status]
+
+    def label_item(self, item, row):
+        item.setText(f"{row.name}\n{self.status_label(row)}")
+        item.setToolTip(item.text())
+        item.setData(Qt.UserRole, row.status)
+
     def refresh(self, *_args, position=0):
         if not self.batch:
             return
@@ -428,6 +445,10 @@ class CullingDialog(QDialog):
             and getattr(self, "listed_batch", None) == id(self.batch)
             and getattr(self, "listed_filter", None) == 0
         ):
+            for i, r in enumerate(self.visible):
+                item = self.listing.item(i)
+                if item.data(Qt.UserRole) != r.status:
+                    self.label_item(item, r)
             self.listing.setCurrentRow(min(position, len(self.visible) - 1))
             self.compare()
             return
@@ -437,7 +458,8 @@ class CullingDialog(QDialog):
         self.icons.clear()
         self.listing.clear()
         for r in self.visible:
-            item = QListWidgetItem(r.name)
+            item = QListWidgetItem()
+            self.label_item(item, r)
             item.setSizeHint(QSize(225, 68))
             self.listing.addItem(item)
         self.listing.setCurrentRow(min(position, len(self.visible) - 1))
@@ -456,7 +478,12 @@ class CullingDialog(QDialog):
 
     def compare(self):
         row = self.selected()
-        other = self.index.get(row.alternative or row.evidence.get("candidate")) if row else None
+        other = None
+        if row:
+            partner = row.alternative or (
+                row.evidence.get("candidate") if row.status == "revisar" else None
+            )
+            other = self.index.get(partner)
         if other and other.status not in {"revisar", "conservar"}:
             other = None
         for (caption, photo), r, title in zip(
@@ -465,14 +492,20 @@ class CullingDialog(QDialog):
             ("Izquierda" if other else "Foto", "Derecha"),
             strict=True,
         ):
-            caption.setText(f"{title} · {Path(r.name).name}" if r else title)
+            caption.setTextFormat(Qt.PlainText)
+            caption.setText(
+                f"{title} · {Path(r.name).name} · {self.status_label(r)}" if r else title
+            )
             if title == "Derecha":
                 self.alternative_panel.setVisible(other is not None)
             photo.set_row(r)
         self.other = other
         self.only_left.setVisible(other is not None)
-        self.actions["P"].setText("Ambas · 2" if other else "Conservar · P")
-        self.actions["X"].setText("Solo derecha · 3" if other else "Apartar · X")
+        self.actions["P"].setText("Mantener ambas · 2" if other else "Conservar · P")
+        self.actions["X"].setText("Mantener derecha · 3" if other else "Apartar · X")
+        self.actions["X"].setToolTip(
+            "Exportar la derecha y apartar la izquierda" if other else "Excluir de la exportación"
+        )
         self.actions["X"].setStyleSheet(
             "" if other else "QPushButton:enabled {background:#8b3438;color:white}"
         )
@@ -538,12 +571,17 @@ class CullingDialog(QDialog):
         i = self.listing.currentRow()
         following = self.visible[i + 1] if i + 1 < len(self.visible) else None
         other = self.other
+        pair_decision = other is not None and status != "revisar"
+        if pair_decision:
+            following = next((r for r in self.visible[i + 1 :] if r is not other), None)
         self.remember(row, other)
-        if other and status != "revisar":
+        if pair_decision:
             keep = {"left": "left", "conservar": "both", "apartar": "right"}[status]
             changed = decide_pair(self.batch, row, other, keep)
         else:
             changed = decide(self.batch, row, status)
+        if pair_decision and self.filters.currentIndex() == 0 and following is None:
+            i = self.visible.index(other) if keep == "right" else i
         self.refresh(position=i)
         if following is not None:
             for j, candidate in enumerate(self.visible):
@@ -553,9 +591,9 @@ class CullingDialog(QDialog):
         msg = f"{Path(row.name).name} · {row.reason}"
         if other and status != "revisar":
             msg = {
-                "left": f"Solo izquierda · {row.name}",
-                "both": "Se conservaron ambas fotos",
-                "right": f"Solo derecha · {other.name}",
+                "left": f"Se exportará {row.name} · Apartada: {other.name}",
+                "both": f"Se exportarán ambas: {row.name} y {other.name}",
+                "right": f"Se exportará {other.name} · Apartada: {row.name}",
             }[keep]
         if changed:
             msg += " · Se recuperaron fotos que dependían de esta toma."
@@ -572,8 +610,9 @@ class CullingDialog(QDialog):
     def approve(self):
         try:
             approve(self.batch)
+            c = self.batch.counts
             self.info.setText(
-                "Lote aprobado. Exportar copiará los JPEG incluidos sin modificarlos."
+                f"Aprobado · Exportar: {c['conservar'] + c['revisar']} · Apartadas: {c['apartar']}"
             )
         except ValueError as exc:
             self.info.setText(str(exc))

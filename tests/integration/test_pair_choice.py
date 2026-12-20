@@ -52,3 +52,31 @@ def test_choose_left_restores_dependents(qtbot, tmp_path):
     assert [r.status for r in batch.rows] == ["conservar", "apartar", "revisar"]
     w.undo_button.click()
     assert a.alternative == c.alternative == "b" and b.status == "conservar"
+
+
+@pytest.mark.parametrize("tab", [0, 1])
+def test_click_left_and_check_export(qtbot, tmp_path, tab):
+    root = tmp_path / "in"
+    root.mkdir()
+    for i in [452, 453]:
+        jpeg(root / f"IMG_{i:04}.JPG", i)
+    batch = inventory(root)
+    a, b = batch.rows
+    a.evidence = {"candidate": b.name}
+    a.change("revisar", "Posible parpadeo")
+    w = CullingDialog()
+    qtbot.addWidget(w)
+    w.loaded(batch)
+    w.show()
+    w.filters.setCurrentIndex(tab)
+    qtbot.mouseClick(w.only_left, Qt.LeftButton)
+    assert (a.status, b.status) == ("conservar", "apartar")
+    assert w.selected() is not b
+    assert a.name in w.info.text() and b.name in w.info.text()
+    w.filters.setCurrentIndex(0)
+    assert "Apartada" in w.listing.item(1).text()
+    w.approve()
+    folder, ok = export(batch, tmp_path)
+    assert ok and [f.name for f in folder.glob("*.JPG")] == [a.name]
+    w.undo_button.click()
+    assert w.selected() is a and w.other is b

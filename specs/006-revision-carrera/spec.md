@@ -18,3 +18,5 @@ RF-05. Con Vision, sugerir comparar ojos entre dos fotos consecutivas muy próxi
 RF-06. Al comparar dos fotos, elegir qué conservar con Solo izquierda (1), Ambas (2) o Solo derecha (3). Pendiente y deshacer siguen disponibles. La decisión se aplica al par de forma reversible y solo afecta la exportación. Mantener P y X compatibles.
 
 RF-07. Mostrar solo Todas, Revisar, Apartadas y Errores con contadores actualizados. Revisar sigue incluida por defecto. Permitir recuperar exclusiones manuales y automáticas sin depender de la pestaña al exportar.
+
+RF-08. Identificar las fotos que se exportan y las apartadas en Todas. Tras decidir un par, indicar ambos resultados y no avanzar a la foto recién excluida.

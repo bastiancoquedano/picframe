@@ -1,12 +1,12 @@
 # Selección de ráfagas · versión de prueba
 
-## Carrera 006.3
+## Carrera 006.4
 
 Empieza por una carpeta de originales. No incluyas exportaciones ni mezcles carpetas de fotos editadas si buscas comparar ráfagas. Los archivos originales nunca se eliminan.
 
 - **Más pares** amplía solo las sugerencias para fotos de un corredor tomadas con hasta 0,45 segundos de diferencia. Requiere tiempo fiable, dos comparaciones visuales y una alternativa directa. Puede sugerir posturas distintas. Deja la casilla desactivada para la selección más conservadora.
 - **Vision** es opcional. Si no encuentra rostro en el 48 % superior de la persona, prueba 65 % y 80 %. Si hay varios rostros o no se determina el cierre, se conserva la foto. Las alertas por parpadeo necesitan una alternativa y siguen incluidas.
-- **Revisar** muestra la candidata a la izquierda. Elige qué conservar con **1 Solo izquierda**, **2 Ambas** o **3 Solo derecha**. U deja la decisión pendiente. P y X siguen funcionando como 2 y 3 al comparar. Las pendientes se incluyen. Usa **Deshacer** o **⌘Z** antes de exportar para revertir la última decisión. Revisa también **Apartadas**. Las copias exactas sin hora se pueden identificar por la huella del archivo completo.
+- **Revisar** muestra la candidata a la izquierda. Elige qué conservar con **1 Mantener izquierda**, **2 Mantener ambas** o **3 Mantener derecha**. U deja la decisión pendiente. P y X siguen funcionando como 2 y 3 al comparar. Las pendientes se incluyen. Usa **Deshacer** o **⌘Z** antes de exportar para revertir la última decisión. Revisa también **Apartadas**. Las copias exactas sin hora se pueden identificar por la huella del archivo completo.
 - Comprueba el total de incluidas y los errores antes de aprobar. Las decisiones no se guardan entre sesiones. Conserva la tarjeta de memoria hasta comprobar las copias.
 
 ### Revisión de parpadeos
@@ -31,7 +31,7 @@ Ambas fotos se incluyen por defecto. Comprueba los nombres sobre las fotos. Si p
 
 La detección de similitud compara regiones de personas en una ventana temporal corta. Las propuestas son experimentales. Cambios de encuadre, camisetas iguales y oclusiones pueden causar errores. Comprueba los descartes antes de aprobar. No hay reconocimiento de identidad entre pasadas. Los parpadeos propuestos solo se muestran para revisión y se incluyen en la copia hasta completar la validación independiente.
 
-Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-006-3 --workpath build/seleccion-006-3 packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
+Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-006-4 --workpath build/seleccion-006-4 packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
 
 ## Revisión individual
 
@@ -68,3 +68,5 @@ Vision sigue siendo opcional. Solo examina las fotos con alternativas confirmada
 ### Medición local frente a a5964cb
 
 M4 con MPS, 180 JPEG, un proceso por combinación y detector ya cargado. Cronometraje del motor sin exportación. En la referencia se midieron 38,25 s sin Vision y 74,50 s con Vision. Con dos lectores se midieron 4,75 s y 5,72 s respectivamente. Con uno se midieron 9,07 s y 9,23 s. Coincidieron las huellas y las decisiones, todas de conservación. Las evaluaciones oculares bajaron de 608 a cero al no haber pares aptos. Es una muestra sin descartes, no una validación de precisión ni una proyección para otros lotes.
+
+En Todas se siguen viendo los originales apartados, identificados como «Apartada · no se exporta». Al elegir un lado, la confirmación indica los nombres incluido y apartado. Verifica Para exportar y consulta Apartadas antes de copiar.
