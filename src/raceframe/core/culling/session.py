@@ -8,7 +8,7 @@ from .models import Batch, Row
 
 def inventory(root, cancel=None, progress=lambda *_: None, recursive=True, *, headers_only=False):
     cancel = cancel or Event()
-    inv = discover(root, recursive=recursive)
+    inv = discover(root, recursive=recursive, selection=True)
     batch = Batch(
         inv.root,
         [Row(i.relative_path, i, "pendiente") for i in inv.images],

@@ -23,7 +23,11 @@ def restore(b, row):
 
 
 def approve(b):
-    if not b.complete or not any(r.status in {"conservar", "revisar"} for r in b.rows):
+    if (
+        not b.complete
+        or not b.rows
+        or any(r.status not in {"conservar", "revisar", "apartar", "error"} for r in b.rows)
+    ):
         raise ValueError("No hay una selección completa.")
     if reconcile(b.rows):
         invalidate(b)
