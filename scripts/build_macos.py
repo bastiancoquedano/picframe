@@ -45,11 +45,11 @@ def main():
     if result.returncode:
         print(log.read_text()[-9000:])
         raise SystemExit(result.returncode)
-    resources = root / "dist/Picframe Seleccion.app/Contents/Resources"
+    resources = root / "dist/Picframe 007.app/Contents/Resources"
     for package in ("ultralytics", "torch", "torchvision", "opencv_python", "numpy", "pillow"):
         if not list(resources.glob(package + "-*.dist-info")):
             raise SystemExit("Faltan metadatos de dependencia en el bundle: " + package)
-    print(root / "dist/Picframe Seleccion.app")
+    print(root / "dist/Picframe 007.app")
 
 
 if __name__ == "__main__":

@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from raceframe import volume
 from raceframe.core.culling.approval import (
     approve,
     current,
@@ -31,7 +32,7 @@ from raceframe.core.culling.approval import (
     invalidate,
     restore,
 )
-from raceframe.export.culling import export
+from raceframe.organization import latest, organize, undo
 
 from .culling_worker import analysis_job
 from .resources import model_path
@@ -60,8 +61,7 @@ class CullingDialog(QDialog):
         self.batch = None
         self.icons = set()
         self.last_choice = None
-        self.exported_revision = None
-        self.setWindowTitle("Picframe Selección · Carrera 006.4")
+        self.setWindowTitle("Picframe Selección · Organización 007")
         self.resize(1120, 780)
         self.source = (
             Path(parent.source_edit.text()) if parent and parent.source_edit.text() else None
@@ -91,9 +91,7 @@ class CullingDialog(QDialog):
         self.folder.setWordWrap(True)
         self.folder.setTextFormat(Qt.PlainText)
         layout.addWidget(self.folder)
-        self.info = QLabel(
-            "La selección no modifica tus originales. Exportar crea copias independientes."
-        )
+        self.info = QLabel("Al organizar, solo se mueven las apartadas y los errores.")
         self.info.setTextFormat(Qt.PlainText)
         self.info.setWordWrap(True)
         layout.addWidget(self.info)
@@ -193,7 +191,7 @@ class CullingDialog(QDialog):
             self.actions[key] = button
         self.only_left = QPushButton("Mantener izquierda · 1")
         self.only_left.clicked.connect(lambda: self.choose("left"))
-        self.only_left.setToolTip("Exportar la izquierda y apartar la derecha")
+        self.only_left.setToolTip("Mantener la izquierda y apartar la derecha")
         self.only_left.hide()
         self.other = None
         actions.insertWidget(1, self.only_left)
@@ -221,7 +219,7 @@ class CullingDialog(QDialog):
         full_key.setAutoRepeat(False)
         full_key.activated.connect(self.full_button.click)
         hint = QLabel(
-            "Las pendientes se exportan. Apartar excluye la copia y conserva el original."
+            "Las pendientes se quedan en la tanda. Apartar mueve la foto solo al organizar."
         )
         layout.addWidget(hint)
         self.compact = False
@@ -253,15 +251,30 @@ class CullingDialog(QDialog):
         layout.addLayout(bottom)
         self.recover = QPushButton("Recuperar foto")
         self.accept_batch = QPushButton("Aprobar lote")
-        self.copy = QPushButton("Exportar selección…")
+        self.organize_button = QPushButton("Organizar fotografías…")
+        self.organize_button.setObjectName("primary")
+        self.undo_organization = QPushButton("Deshacer organización…")
+        self.undo_organization.setToolTip(
+            "Elige la misma carpeta y activa subcarpetas si organizaste varias tandas."
+        )
         for widget, slot in (
             (self.recover, self.restore),
             (self.accept_batch, self.approve),
-            (self.copy, self.export),
+            (self.undo_organization, self.request_undo),
+            (self.organize_button, self.request_organization),
         ):
             bottom.addWidget(widget)
             widget.clicked.connect(slot)
-        self.secondary.extend([self.audit, self.detail, self.recover, self.accept_batch, self.copy])
+        self.secondary.extend(
+            [
+                self.audit,
+                self.detail,
+                self.recover,
+                self.accept_batch,
+                self.undo_organization,
+                self.organize_button,
+            ]
+        )
         for button in self.findChildren(QPushButton):
             button.setAutoDefault(False)
         self.setStyleSheet("""
@@ -314,6 +327,8 @@ class CullingDialog(QDialog):
         self.info.setText(
             "Pulsa Analizar fotos. Las sugerencias se incluyen hasta que decidas apartarlas."
         )
+        if not volume.allowed(self.source):
+            self.info.setText(volume.READ_ONLY)
         self.progress.reset()
         self.controls()
 
@@ -351,7 +366,7 @@ class CullingDialog(QDialog):
             idle and self.listing.currentRow() + 1 < self.listing.count()
         )
         self.browse.setEnabled(idle)
-        self.recursive.setEnabled(idle)
+        self.recursive.setEnabled(idle and self.batch is None)
         self.run_button.setEnabled(idle and self.source is not None)
         self.full_button.setEnabled(idle and (self.compact or row is not None))
         self.more_pairs.setEnabled(idle)
@@ -361,7 +376,15 @@ class CullingDialog(QDialog):
             ready and self.selected() is not None and self.selected().status == "apartar"
         )
         self.accept_batch.setEnabled(ready and bool(self.batch.rows) and not current(self.batch))
-        self.copy.setEnabled(ready and current(self.batch))
+        source = self.batch.root if self.batch else self.source
+        writable = bool(source and volume.allowed(source))
+        self.organize_button.setEnabled(writable and ready and current(self.batch))
+        self.undo_organization.setEnabled(idle and writable)
+        self.organize_button.setToolTip(
+            volume.READ_ONLY
+            if not writable
+            else "Mover las apartadas y los errores dentro de cada tanda"
+        )
 
     def selected(self):
         i = self.listing.currentRow()
@@ -385,7 +408,6 @@ class CullingDialog(QDialog):
         else:
             self.end_timing("Cancelado")
         self.last_choice = None
-        self.exported_revision = None
         self.batch = batch
         self.index = {r.name: r for r in batch.rows}
         c = batch.counts
@@ -401,6 +423,8 @@ class CullingDialog(QDialog):
             self.info.setText("Comprueba los archivos que no se pudieron leer.")
         else:
             self.info.setText("Todas las fotos están incluidas.")
+        if not volume.allowed(batch.root):
+            self.info.setText(volume.READ_ONLY)
         self.filters.setCurrentIndex(
             1 if c["revisar"] else 2 if c["apartar"] else 3 if c["error"] else 0
         )
@@ -413,17 +437,17 @@ class CullingDialog(QDialog):
             count = len(self.batch.rows) if self.batch and not status else counts.get(status, 0)
             self.filters.setTabText(i, f"{name} ({count})")
         if self.batch and self.batch.complete:
-            self.summary.setText(f"Para exportar · {counts['conservar'] + counts['revisar']}")
+            self.summary.setText(f"Se quedan · {counts['conservar'] + counts['revisar']}")
         else:
             self.summary.clear()
 
     @staticmethod
     def status_label(row):
         return {
-            "apartar": "Apartada · no se exporta",
+            "apartar": "Apartada · No exportadas",
             "conservar": "Incluida",
             "revisar": "En revisión · incluida",
-            "error": "Error · no se exporta",
+            "error": "Error · Errores",
             "pendiente": "Sin analizar",
         }[row.status]
 
@@ -504,7 +528,9 @@ class CullingDialog(QDialog):
         self.actions["P"].setText("Mantener ambas · 2" if other else "Conservar · P")
         self.actions["X"].setText("Mantener derecha · 3" if other else "Apartar · X")
         self.actions["X"].setToolTip(
-            "Exportar la derecha y apartar la izquierda" if other else "Excluir de la exportación"
+            "Mantener la derecha y apartar la izquierda"
+            if other
+            else "Mover a No exportadas al organizar"
         )
         self.actions["X"].setStyleSheet(
             "" if other else "QPushButton:enabled {background:#8b3438;color:white}"
@@ -591,9 +617,9 @@ class CullingDialog(QDialog):
         msg = f"{Path(row.name).name} · {row.reason}"
         if other and status != "revisar":
             msg = {
-                "left": f"Se exportará {row.name} · Apartada: {other.name}",
-                "both": f"Se exportarán ambas: {row.name} y {other.name}",
-                "right": f"Se exportará {other.name} · Apartada: {row.name}",
+                "left": f"Se queda {row.name} · Apartada: {other.name}",
+                "both": f"Se quedan ambas: {row.name} y {other.name}",
+                "right": f"Se queda {other.name} · Apartada: {row.name}",
             }[keep]
         if changed:
             msg += " · Se recuperaron fotos que dependían de esta toma."
@@ -612,7 +638,7 @@ class CullingDialog(QDialog):
             approve(self.batch)
             c = self.batch.counts
             self.info.setText(
-                f"Aprobado · Exportar: {c['conservar'] + c['revisar']} · Apartadas: {c['apartar']}"
+                f"Aprobado · Se quedan: {c['conservar'] + c['revisar']} · Apartadas: {c['apartar']}"
             )
         except ValueError as exc:
             self.info.setText(str(exc))
@@ -626,7 +652,7 @@ class CullingDialog(QDialog):
         self.worker.progress.connect(self.advance)
         self.worker.record.connect(self.confirmation_progress)
         self.worker.result.connect(callback)
-        self.worker.failed.connect(self.info.setText)
+        self.worker.failed.connect(self.failed_work)
         self.worker.finished.connect(self.finished_work)
         self.controls()
         self.worker.start()
@@ -685,24 +711,115 @@ class CullingDialog(QDialog):
             self.loaded,
         )
 
-    def export(self):
-        path = QFileDialog.getExistingDirectory(self, "Carpeta externa para la selección")
-        if path:
-            self.last_choice = None
-            self.info.setText("Copiando y verificando…")
-            self.start(
-                lambda progress, record, cancel: export(self.batch, path, cancel, progress),
-                self.copied,
-            )
+    def failed_work(self, message):
+        if self.batch and not self.batch.complete:
+            self.clear_analysis()
+        self.info.setText(message)
 
-    def copied(self, value):
-        folder, ok = value
-        if ok:
-            self.exported_revision = self.batch.revision
-        self.info.setText(
-            ("Exportación completa" if ok else "Exportación incompleta") + f" · {folder}"
+    def clear_analysis(self):
+        self.timer.stop()
+        self.listing.clear()
+        self.icons.clear()
+        self.batch = None
+        self.index = {}
+        self.visible = []
+        self.last_choice = None
+        self.update_counts()
+        self.filters.setCurrentIndex(0)
+        self.compare()
+
+    def request_organization(self):
+        batch = self.batch
+        if self.worker or not batch or not current(batch):
+            return
+        c = batch.counts
+        if not c["apartar"] and not c["error"]:
+            self.info.setText("No hay fotos que mover. Todas se quedan en su ubicación.")
+            return
+        message = (
+            f"{batch.root}\n\n"
+            f"Se quedan: {c['conservar'] + c['revisar']} (incluidas {c['revisar']} en revisión)\n"
+            f"No exportadas: {c['apartar']}\nErrores: {c['error']}\n\n"
+            "Se moverán los originales dentro de cada tanda. "
+            "Podrás deshacerlo desde esta carpeta. ¿Organizar ahora?"
         )
-        self.refresh()
+        if (
+            QMessageBox.question(
+                self,
+                "Organizar fotografías",
+                message,
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            )
+            != QMessageBox.Yes
+        ):
+            return
+        self.info.setText("Verificando y organizando las fotos…")
+        self.start(
+            lambda progress, record, cancel: organize(batch, cancel, progress), self.organized
+        )
+
+    def request_undo(self):
+        if self.worker or not self.source:
+            return
+        root = self.source
+        recursive = self.recursive.isChecked()
+        try:
+            plan = latest(root, recursive)
+        except (ValueError, OSError) as exc:
+            self.info.setText(str(exc))
+            return
+        if not plan:
+            self.info.setText(
+                "No hay organización pendiente aquí. Para varias tandas, incluye subcarpetas."
+            )
+            return
+        message = (
+            f"{root}\n\nRestaurar la última organización en {len(plan[1])} carpeta(s). "
+            "No se sobrescribirá ningún archivo. Se cerrará la revisión actual. ¿Continuar?"
+        )
+        if (
+            QMessageBox.question(
+                self,
+                "Deshacer organización",
+                message,
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            )
+            != QMessageBox.Yes
+        ):
+            return
+        self.info.setText("Restaurando los archivos a su ubicación original…")
+        self.start(
+            lambda progress, record, cancel: undo(root, recursive, cancel, progress, expected=plan),
+            self.organized,
+        )
+
+    def organized(self, result):
+        kept = None
+        if self.batch and not result.restoring:
+            c = self.batch.counts
+            kept = c["conservar"] + c["revisar"]
+        self.clear_analysis()
+        title = "Restauración" if result.restoring else "Organización"
+        state = "completa" if result.ok else "cancelada" if result.cancelled else "incompleta"
+        self.info.setText(f"{title} {state} · {result.elapsed:.2f} s · {result.root}")
+        if result.ok:
+            self.progress.setRange(0, 100)
+            self.progress.setValue(100)
+        summary = (
+            f"Restauradas: {result.moved}"
+            if result.restoring
+            else f"Seleccionadas: {kept} · Movidas a No exportadas: {result.counts['apartar']} · "
+            f"Movidas a Errores: {result.counts['error']}"
+        )
+        self.summary.setText(summary)
+        self.detail.setPlainText(
+            ("Incidencias: " + str(len(result.failures)) + "\n" + "\n".join(result.failures))
+            if result.failures
+            else "Puedes volver a analizar esta carpeta o deshacer la última organización."
+        )
+        self.controls()
 
     def cancel(self):
         if self.worker:
@@ -721,11 +838,7 @@ class CullingDialog(QDialog):
             self.cancel()
             event.ignore()
         elif (
-            event.spontaneous()
-            and self.batch
-            and self.batch.revision
-            and self.exported_revision != self.batch.revision
-            and not self.confirm_reset()
+            event.spontaneous() and self.batch and self.batch.revision and not self.confirm_reset()
         ):
             event.ignore()
         else:

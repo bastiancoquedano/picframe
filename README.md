@@ -1,8 +1,8 @@
 # Picframe
 
-## Prueba de selección fotográfica
+## Picframe 007 · Organización reversible
 
-En esta rama, el escritorio abre directamente **Picframe Selección**. Usa **Elegir carpeta…** para empezar. Consulta la [guía de selección](docs/seleccion.md). Los descartes por parpadeo siguen deshabilitados mientras se valida el análisis ocular.
+Abre **Picframe 007.app**. En el disco interno del Mac, aprueba el lote y confirma la organización para mover solo apartadas y errores dentro de cada tanda. Conserva los registros ocultos para poder restaurar después. En tarjetas SD solo se permite analizar. Consulta la [guía de uso y recuperación](docs/seleccion.md).
 
 ## Versión anterior y herramientas de encuadre
 

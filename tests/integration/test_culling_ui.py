@@ -1,6 +1,14 @@
+import pytest
+
+from raceframe import volume
 from raceframe.core.culling.models import Batch, Row
 from raceframe.ui.culling_view import CullingDialog
 from tests.fixtures.culling import entries
+
+
+@pytest.fixture(autouse=True)
+def internal_for_controls(monkeypatch):
+    monkeypatch.setattr(volume, "allowed", lambda path: True)
 
 
 def test_culling_ui(qtbot, tmp_path):
@@ -15,9 +23,9 @@ def test_culling_ui(qtbot, tmp_path):
     d.recover.click()
     assert d.listing.count() == 399
     d.accept_batch.click()
-    assert d.copy.isEnabled() and not list(tmp_path.iterdir())
+    assert d.organize_button.isEnabled() and not list(tmp_path.iterdir())
     d.recover.click()
-    assert not d.copy.isEnabled()
+    assert not d.organize_button.isEnabled()
 
 
 def test_culling_worker_lifecycle(qtbot, tmp_path):
@@ -81,10 +89,10 @@ def test_review_493(qtbot, tmp_path):
     qtbot.keyClick(d, Qt.Key_Left)
     assert d.selected() is b.rows[2]
     d.accept_batch.click()
-    assert d.copy.isEnabled()
+    assert d.organize_button.isEnabled()
     d.filters.setCurrentIndex(2)
     d.recover.click()
-    assert not d.copy.isEnabled() and b.counts["apartar"] == 0
+    assert not d.organize_button.isEnabled() and b.counts["apartar"] == 0
 
 
 def test_standalone_selection(qtbot, tmp_path, monkeypatch):

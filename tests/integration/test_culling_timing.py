@@ -38,7 +38,7 @@ def test_timing_ui(qtbot, tmp_path):
     assert "Tiempo total" in text and "3/3" in text
     assert d.progress.value() == 100
     d.approve()
-    d.start(lambda *_: (tmp_path, True), d.copied)
+    d.start(lambda *_: None, lambda _: None)
     qtbot.waitUntil(lambda: d.worker is None)
     assert text == d.timing.text()
     d.run()
