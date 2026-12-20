@@ -1,0 +1,1 @@
+Cada organización recibe una identidad única y un plan por directorio. Cada entrada guarda nombre original local, clase de destino, nombre reservado, tamaño y huella. Restaurar por plan, sin depender de rutas absolutas. Los conflictos conservan el plan para reintentos.

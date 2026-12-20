@@ -58,11 +58,11 @@ exe = EXE(
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="Picframe")
 app = BUNDLE(
     coll,
-    name="Picframe Seleccion.app",
-    bundle_identifier="cl.picframe.seleccion006.elegir",
+    name="Picframe 007.app",
+    bundle_identifier="cl.picframe.seleccion007",
     info_plist={
-        "CFBundleName": "Picframe Seleccion",
-        "CFBundleDisplayName": "Picframe Selección",
+        "CFBundleName": "Picframe 007",
+        "CFBundleDisplayName": "Picframe 007",
         "CFBundleShortVersionString": "0.3.2",
         "NSHighResolutionCapable": True,
     },

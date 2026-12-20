@@ -1,0 +1,1 @@
+Preferir renameatx_np con exclusión en macOS para no sobrescribir ni duplicar. No se permite asumir que un volumen escribible sea interno. Probar la lógica con medios simulados y el disco de datos real.

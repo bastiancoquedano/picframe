@@ -1,0 +1,1 @@
+Aprobar no escribe. Organizar muestra cantidades y solicita confirmación. Deshacer organización se ofrece sin analizar de nuevo. Un resultado parcial muestra errores, cancelación y tiempo. No sobrescribir nunca.

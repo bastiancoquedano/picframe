@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 from PySide6.QtWidgets import QApplication
 
-from raceframe.export.culling import export
+from raceframe.organization import organize, undo
 from raceframe.ui.__main__ import create_window
 from raceframe.ui.culling_view import CullingDialog
 
@@ -69,8 +69,16 @@ def run_smoke(report_path):
         window.undo_button.click()
         assert window.filters.tabText(2) == "Apartadas (1)"
         window.accept_batch.click()
-        dest, ok = export(window.batch, root)
-        assert ok and len(list(dest.glob("*.jpg"))) == 1
+        assert window.organize_button.isEnabled()
+        result = organize(window.batch)
+        assert result.ok and result.moved == 1
+        assert len(list(window.source.glob("*.jpg"))) == 1
+        assert len(list((window.source / "No exportadas").glob("*.jpg"))) == 1
+        recovered = undo(window.source)
+        assert recovered.ok and recovered.moved == 1
         assert len(list(window.source.glob("*.jpg"))) == 2
-        Path(report_path).write_text(json.dumps(dict(selection=True, originals=2, copies=1)))
+        Path(report_path).write_text(
+            json.dumps(dict(selection=True, originals=2, moved=1, restored=1))
+        )
+        window.batch = None
     window.close()

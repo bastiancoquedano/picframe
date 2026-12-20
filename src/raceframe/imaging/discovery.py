@@ -7,12 +7,18 @@ from pathlib import Path
 
 from raceframe.core.models import InputImage, Inventory
 
+RESERVED = frozenset({"no exportadas", "errores"})
 
-def discover(source: Path, output: Path | None = None, *, recursive: bool = False) -> Inventory:
+
+def discover(
+    source: Path, output: Path | None = None, *, recursive: bool = False, selection: bool = False
+) -> Inventory:
     try:
         root = Path(source).resolve(strict=True)
     except OSError as exc:
         raise ValueError("La carpeta de origen no existe o no es accesible") from exc
+    if selection and any(x.casefold() in RESERVED for x in root.parts):
+        raise ValueError("Elige la carpeta principal de la tanda.")
     if not root.is_dir():
         raise ValueError("El origen debe ser una carpeta")
     requested_destination = Path(output) if output is not None else root.parent / "Raceframe_Output"
@@ -32,6 +38,8 @@ def discover(source: Path, output: Path | None = None, *, recursive: bool = Fals
     for parent, dirs, names in os.walk(root, followlinks=False, onerror=walk_error):
         retained = []
         for name in sorted(dirs):
+            if selection and name.casefold() in RESERVED:
+                continue
             if (Path(parent) / name).is_symlink():
                 relative = (Path(parent) / name).relative_to(root)
                 warnings.append(f"symlink_directory_ignored: {relative}")
@@ -43,6 +51,9 @@ def discover(source: Path, output: Path | None = None, *, recursive: bool = Fals
             if lexical.suffix.lower() not in (".jpg", ".jpeg"):
                 continue
             try:
+                if selection and lexical.is_symlink():
+                    warnings.append(f"Enlace omitido: {lexical.name}")
+                    continue
                 actual = lexical.resolve(strict=True)
                 if not actual.is_relative_to(root):
                     warnings.append(f"external_symlink_ignored: {lexical.relative_to(root)}")
