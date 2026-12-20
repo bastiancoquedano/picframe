@@ -14,3 +14,5 @@ Las fotos disponibles ya fueron elegidas por el fotógrafo. Sirven para detectar
 Comprobar copias exactas, variantes suaves, cambios marcados, grupos y casos sin fecha. Ningún par adicional puede causar descarte automático. Una sugerencia sin resolver se exporta. Una recuperación invalida la aprobación. Verificar el paquete local y preservar 005. Reservar la validación de precisión con ráfagas reales para cuando existan referencias independientes.
 
 RF-05. Con Vision, sugerir comparar ojos entre dos fotos consecutivas muy próximas con una sola figura predominante y únicamente personas diminutas de fondo. Usar solo para revisión si hay evidencia de cierre y la otra muestra ambos ojos abiertos. No afectar grupos, fotos aisladas ni reglas de descarte.
+
+RF-06. Al comparar dos fotos, elegir qué conservar con Solo izquierda (1), Ambas (2) o Solo derecha (3). Pendiente y deshacer siguen disponibles. La decisión se aplica al par de forma reversible y solo afecta la exportación. Mantener P y X compatibles.

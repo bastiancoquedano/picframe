@@ -45,6 +45,18 @@ def run_smoke(report_path):
         window.full_button.click()
         app.processEvents()
         assert window.isMaximized()
+        left, right = window.batch.rows
+        left.evidence = {"candidate": right.name, "kind": "blink"}
+        left.change("revisar", "Posible parpadeo")
+        window.loaded(window.batch)
+        app.processEvents()
+        assert window.only_left.isVisible()
+        window.only_left.click()
+        assert left.status == "conservar" and right.status == "apartar"
+        window.undo_button.click()
+        assert left.status == "revisar" and right.status == "conservar"
+        window.actions["P"].click()
+        window.filters.setCurrentIndex(6)
         window.actions["X"].click()
         window.undo_button.click()
         assert not window.batch.counts["apartar"]

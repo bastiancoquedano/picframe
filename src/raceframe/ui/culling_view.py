@@ -23,7 +23,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from raceframe.core.culling.approval import approve, current, decide, invalidate, restore
+from raceframe.core.culling.approval import (
+    approve,
+    current,
+    decide,
+    decide_pair,
+    invalidate,
+    restore,
+)
 from raceframe.export.culling import export
 
 from .culling_worker import analysis_job
@@ -54,7 +61,7 @@ class CullingDialog(QDialog):
         self.icons = set()
         self.last_choice = None
         self.exported_revision = None
-        self.setWindowTitle("Picframe Selección · Carrera 006.1")
+        self.setWindowTitle("Picframe Selección · Carrera 006.2")
         self.resize(1120, 780)
         self.source = (
             Path(parent.source_edit.text()) if parent and parent.source_edit.text() else None
@@ -178,8 +185,23 @@ class CullingDialog(QDialog):
             shortcut.activated.connect(button.click)
             actions.addWidget(button)
             self.actions[key] = button
+        self.only_left = QPushButton("Solo izquierda · 1")
+        self.only_left.clicked.connect(lambda: self.choose("left"))
+        self.only_left.hide()
+        self.other = None
+        actions.insertWidget(1, self.only_left)
+        self.pair_keys = []
+        for key, button in (
+            ("1", self.only_left),
+            ("2", self.actions["P"]),
+            ("3", self.actions["X"]),
+        ):
+            shortcut = QShortcut(key, self)
+            shortcut.setAutoRepeat(False)
+            shortcut.activated.connect(button.click)
+            self.pair_keys.append(shortcut)
         self.actions["P"].setObjectName("primary")
-        self.actions["X"].setStyleSheet("QPushButton:enabled {background:#8b3438;color:white}")
+
         self.undo_button = QPushButton("Deshacer")
         self.undo_button.setToolTip("Deshacer última decisión (⌘Z)")
         self.undo_button.clicked.connect(self.undo_choice)
@@ -304,12 +326,16 @@ class CullingDialog(QDialog):
         for w in (self.run_button, self.eyes, self.filters, self.listing):
             w.setEnabled(idle)
         row = self.selected()
+        pair = bool(ready and self.other and row and row.status not in {"error", "pendiente"})
+        self.only_left.setEnabled(pair)
+        for shortcut in self.pair_keys:
+            shortcut.setEnabled(pair)
         for key in ("P", "X", "U"):
             self.actions[key].setEnabled(
                 ready
                 and row is not None
                 and row.status in {"conservar", "revisar", "apartar"}
-                and not (key == "X" and row.status == "apartar")
+                and not (key == "X" and row.status == "apartar" and not pair)
             )
         self.actions["Left"].setEnabled(idle and self.listing.currentRow() > 0)
         self.actions["Right"].setEnabled(
@@ -444,15 +470,20 @@ class CullingDialog(QDialog):
         for (caption, photo), r, title in zip(
             self.views,
             (row, other),
-            ("Decides aquí" if other else "Foto", "Alternativa"),
+            ("Izquierda" if other else "Foto", "Derecha"),
             strict=True,
         ):
             caption.setText(f"{title} · {Path(r.name).name}" if r else title)
-            if title == "Alternativa":
+            if title == "Derecha":
                 self.alternative_panel.setVisible(other is not None)
             photo.set_row(r)
-        self.actions["P"].setText("Ambas · P" if other else "Conservar · P")
-        self.actions["X"].setText("Apartar izquierda · X" if other else "Apartar · X")
+        self.other = other
+        self.only_left.setVisible(other is not None)
+        self.actions["P"].setText("Ambas · 2" if other else "Conservar · P")
+        self.actions["X"].setText("Solo derecha · 3" if other else "Apartar · X")
+        self.actions["X"].setStyleSheet(
+            "" if other else "QPushButton:enabled {background:#8b3438;color:white}"
+        )
         if self.compact and row is None:
             self.toggle_display()
         message = "Sin fotos en este filtro."
@@ -464,7 +495,7 @@ class CullingDialog(QDialog):
             }.get(row.reason, row.reason)
             message = f"{row.status.upper()} · {reason}"
             if other:
-                message += f"\nComparación directa con {other.name}"
+                message += "\nElige qué fotos conservar: 1 izquierda · 2 ambas · 3 derecha"
             if row.people:
                 message += f"\nPersonas detectadas: {len(row.people)}"
             if self.audit.isChecked():
@@ -480,8 +511,11 @@ class CullingDialog(QDialog):
     def move_photo(self, step):
         self.listing.setCurrentRow(self.listing.currentRow() + step)
 
-    def remember(self, row):
-        affected = [r for r in self.batch.rows if r is row or r.alternative == row.name]
+    def remember(self, row, other=None):
+        names = {row.name}
+        if other:
+            names.add(other.name)
+        affected = [r for r in self.batch.rows if r.name in names or r.alternative in names]
         states = [
             (r, r.status, r.reason, r.alternative, r.restored, r.manual_exclusion) for r in affected
         ]
@@ -508,8 +542,13 @@ class CullingDialog(QDialog):
             return
         i = self.listing.currentRow()
         following = self.visible[i + 1] if i + 1 < len(self.visible) else None
-        self.remember(row)
-        changed = decide(self.batch, row, status)
+        other = self.other
+        self.remember(row, other)
+        if other and status != "revisar":
+            keep = {"left": "left", "conservar": "both", "apartar": "right"}[status]
+            changed = decide_pair(self.batch, row, other, keep)
+        else:
+            changed = decide(self.batch, row, status)
         self.refresh(position=i)
         if following is not None:
             for j, candidate in enumerate(self.visible):
@@ -517,6 +556,12 @@ class CullingDialog(QDialog):
                     self.listing.setCurrentRow(j)
                     break
         msg = f"{Path(row.name).name} · {row.reason}"
+        if other and status != "revisar":
+            msg = {
+                "left": f"Solo izquierda · {row.name}",
+                "both": "Se conservaron ambas fotos",
+                "right": f"Solo derecha · {other.name}",
+            }[keep]
         if changed:
             msg += " · Se recuperaron fotos que dependían de esta toma."
         if not self.visible:

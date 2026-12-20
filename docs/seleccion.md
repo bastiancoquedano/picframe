@@ -1,19 +1,19 @@
 # Selección de ráfagas · versión de prueba
 
-## Carrera 006.1
+## Carrera 006.2
 
 Empieza por una carpeta de originales. No incluyas exportaciones ni mezcles carpetas de fotos editadas si buscas comparar ráfagas. Los archivos originales nunca se eliminan.
 
 - **Más pares** amplía solo las sugerencias para fotos de un corredor tomadas con hasta 0,45 segundos de diferencia. Requiere tiempo fiable, dos comparaciones visuales y una alternativa directa. Puede sugerir posturas distintas. Deja la casilla desactivada para la selección más conservadora.
 - **Vision** es opcional. Si no encuentra rostro en el 48 % superior de la persona, prueba 65 % y 80 %. Si hay varios rostros o no se determina el cierre, se conserva la foto. Las alertas por parpadeo necesitan una alternativa y siguen incluidas.
-- **Revisar** muestra la candidata a la izquierda. P mantiene ambas, X excluye la izquierda y U deja la decisión pendiente. Las pendientes se incluyen. Usa **Deshacer** o **⌘Z** antes de exportar para revertir la última decisión. Revisa también **Apartadas**. Las copias exactas sin hora se pueden identificar por la huella del archivo completo.
+- **Revisar** muestra la candidata a la izquierda. Elige qué conservar con **1 Solo izquierda**, **2 Ambas** o **3 Solo derecha**. U deja la decisión pendiente. P y X siguen funcionando como 2 y 3 al comparar. Las pendientes se incluyen. Usa **Deshacer** o **⌘Z** antes de exportar para revertir la última decisión. Revisa también **Apartadas**. Las copias exactas sin hora se pueden identificar por la huella del archivo completo.
 - Comprueba el total de incluidas y los errores antes de aprobar. Las decisiones no se guardan entre sesiones. Conserva la tarjeta de memoria hasta comprobar las copias.
 
 ### Revisión de parpadeos
 
 Activa **Vision · revisar parpadeos** antes del análisis. La búsqueda adicional funciona aunque «Más pares» esté desactivado. Comprueba hasta dos tomas consecutivas a la vez, separadas por un máximo de 0,22 s, con una figura principal clara, posición y aspecto compatibles. Permite personas muy pequeñas al fondo. Evita grupos de tamaño parecido. Si un ojo parece cerrado y la otra foto muestra ambos abiertos, ofrece una comparación en **Parpadeos** y **Revisar**. Un gesto, la sombra o un guiño también pueden provocar esta sugerencia.
 
-Ambas fotos se incluyen por defecto. Pulsa **X** para excluir manualmente la izquierda, **P** para conservar ambas o **U** para dejar la decisión pendiente. Las alertas no prueban que el corredor estuviera parpadeando. Para ver este cambio hay que analizar la carpeta de nuevo.
+Ambas fotos se incluyen por defecto. Comprueba los nombres sobre las fotos. Si prefieres la de la izquierda pulsa **1**, si quieres ambas pulsa **2** y para quedarte con la derecha pulsa **3**. Las alertas no prueban que el corredor estuviera parpadeando. Para ver este cambio hay que analizar la carpeta de nuevo.
 
 ## Pasos
 
@@ -25,7 +25,7 @@ Ambas fotos se incluyen por defecto. Pulsa **X** para excluir manualmente la izq
 
 La detección de similitud compara regiones de personas en una ventana temporal corta. Las propuestas son experimentales. Cambios de encuadre, camisetas iguales y oclusiones pueden causar errores. Comprueba los descartes antes de aprobar. No hay reconocimiento de identidad entre pasadas. Los parpadeos propuestos solo se muestran para revisión y se incluyen en la copia hasta completar la validación independiente.
 
-Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-006-1 --workpath build/seleccion-006-1 packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
+Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-006-2 --workpath build/seleccion-006-2 packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
 
 ## Revisión individual
 
