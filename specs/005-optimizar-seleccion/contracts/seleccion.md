@@ -1,0 +1,1 @@
+La selección conserva los estados de 004. Informar avance de inventario, comparación y confirmación. Solo aprobar al terminar. Una foto sin pareja no necesita Vision ni detector. El tiempo total incluye confirmación.

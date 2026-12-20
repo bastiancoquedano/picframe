@@ -688,6 +688,7 @@ gui = [
 [package.dev-dependencies]
 dev = [
     { name = "jsonschema" },
+    { name = "opencv-python" },
     { name = "pytest" },
     { name = "pytest-qt" },
     { name = "ruff" },
@@ -706,6 +707,7 @@ provides-extras = ["detector", "gui", "build"]
 [package.metadata.requires-dev]
 dev = [
     { name = "jsonschema", specifier = ">=4,<5" },
+    { name = "opencv-python", specifier = "==4.13.0.92" },
     { name = "pytest", specifier = ">=8,<10" },
     { name = "pytest-qt", specifier = "==4.5.0" },
     { name = "ruff", specifier = ">=0.14,<1" },

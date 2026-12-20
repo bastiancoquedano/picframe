@@ -1,0 +1,1 @@
+El material preseleccionado no es un conjunto de negativos etiquetados. Probar con copias conocidas, variaciones de imagen sintéticas y controles de no regresión. Mantener las propuestas adicionales fuera de la regla automática.

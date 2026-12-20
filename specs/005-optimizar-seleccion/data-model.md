@@ -1,0 +1,1 @@
+Lote y decisión según 004. Las cabeceras almacenan hora y tamaño orientado. Los resultados de preparación incluyen huella y vista temporal. Un índice de candidatos dirige la segunda comprobación. No retener imágenes completas del lote.

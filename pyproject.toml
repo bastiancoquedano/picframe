@@ -14,6 +14,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "opencv-python==4.13.0.92",
     "jsonschema>=4,<5",
     "pytest>=8,<10",
     "pytest-qt==4.5.0",

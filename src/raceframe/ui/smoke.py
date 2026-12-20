@@ -31,6 +31,25 @@ def run_smoke(report_path):
         image.save(source / "sample.jpg", exif=exif, quality=95)
         image.close()
         real = YoloDetector(model_path(), Config())
+        from importlib.util import find_spec
+
+        from raceframe.core.culling.analysis import analyze
+        from raceframe.ui.culling_view import CullingDialog
+
+        eyes = None
+        if find_spec("Vision"):
+            from raceframe.imaging.vision_eyes import VisionEyes
+
+            eyes = VisionEyes()
+            with Image.new("RGB", (200, 400)) as blank:
+                assert eyes(blank, Box(0, 0, 200, 400)) == "hidden"
+        batch = analyze(source, real, eyes=eyes)
+        assert batch.complete and batch.counts["revisar"] == 1
+        dialog = CullingDialog()
+        dialog.loaded(batch)
+        dialog.approve()
+        assert dialog.copy.isEnabled()
+        dialog.close()
         real_categories = []
         for category in ("people", "animals", "vehicles"):
             real.config = Config(subject_category=category)
@@ -159,6 +178,7 @@ def run_smoke(report_path):
                 }
             )
         window = MainWindow()
+        assert not window.culling_button.isHidden()
         if not window.auto_subjects.isChecked() or window.current_config().active_categories != (
             "people",
             "animals",

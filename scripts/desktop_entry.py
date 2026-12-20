@@ -5,7 +5,7 @@ import sys
 
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--bundle-smoke":
-        from raceframe.ui.smoke import run_smoke
+        from raceframe.ui.selection_smoke import run_smoke
 
         run_smoke(sys.argv[2])
         return 0

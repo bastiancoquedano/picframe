@@ -10,6 +10,9 @@ os.environ["YOLO_OFFLINE"] = "true"
 os.environ["YOLO_AUTOINSTALL"] = "false"
 hidden = collect_submodules("ultralytics")
 package_metadata = []
+from importlib.util import find_spec
+if find_spec("Vision"):
+    package_metadata += copy_metadata("pyobjc-framework-Vision")
 for package in ("ultralytics", "torch", "torchvision", "opencv-python", "numpy", "pillow"):
     package_metadata += copy_metadata(package)
 a = Analysis(
@@ -18,8 +21,6 @@ a = Analysis(
     binaries=[],
     datas=package_metadata + [
         (str(project / "models/yolo11n.pt"), "models"),
-        (str(project / ".runtime/exiftool/exiftool"), "exiftool"),
-        (str(project / ".runtime/exiftool/lib"), "exiftool/lib"),
     ],
     hiddenimports=hidden,
     hookspath=[str(project / "packaging/hooks")],
@@ -57,11 +58,11 @@ exe = EXE(
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="Picframe")
 app = BUNDLE(
     coll,
-    name="Picframe.app",
-    bundle_identifier="cl.picframe.desktop",
+    name="Picframe Seleccion.app",
+    bundle_identifier="cl.picframe.seleccion006.elegir",
     info_plist={
-        "CFBundleName": "Picframe",
-        "CFBundleDisplayName": "Picframe",
+        "CFBundleName": "Picframe Seleccion",
+        "CFBundleDisplayName": "Picframe Selección",
         "CFBundleShortVersionString": "0.3.2",
         "NSHighResolutionCapable": True,
     },

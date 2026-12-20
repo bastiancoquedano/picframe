@@ -1,0 +1,1 @@
+En una comparación se elige qué conservar con 1 (izquierda), 2 (ambas, también P) o 3 (derecha, también X). En vista individual P conserva y X aparta. U mantiene la decisión pendiente. Deshacer revierte la decisión completa e invalida la aprobación. No modificar originales.
