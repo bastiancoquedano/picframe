@@ -59,7 +59,7 @@ coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="Picframe"
 app = BUNDLE(
     coll,
     name="Picframe Seleccion.app",
-    bundle_identifier="cl.picframe.seleccion006.pares",
+    bundle_identifier="cl.picframe.seleccion006.filtros",
     info_plist={
         "CFBundleName": "Picframe Seleccion",
         "CFBundleDisplayName": "Picframe Selección",

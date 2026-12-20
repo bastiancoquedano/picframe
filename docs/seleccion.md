@@ -1,6 +1,6 @@
 # Selección de ráfagas · versión de prueba
 
-## Carrera 006.2
+## Carrera 006.3
 
 Empieza por una carpeta de originales. No incluyas exportaciones ni mezcles carpetas de fotos editadas si buscas comparar ráfagas. Los archivos originales nunca se eliminan.
 
@@ -11,9 +11,15 @@ Empieza por una carpeta de originales. No incluyas exportaciones ni mezcles carp
 
 ### Revisión de parpadeos
 
-Activa **Vision · revisar parpadeos** antes del análisis. La búsqueda adicional funciona aunque «Más pares» esté desactivado. Comprueba hasta dos tomas consecutivas a la vez, separadas por un máximo de 0,22 s, con una figura principal clara, posición y aspecto compatibles. Permite personas muy pequeñas al fondo. Evita grupos de tamaño parecido. Si un ojo parece cerrado y la otra foto muestra ambos abiertos, ofrece una comparación en **Parpadeos** y **Revisar**. Un gesto, la sombra o un guiño también pueden provocar esta sugerencia.
+Activa **Vision · revisar parpadeos** antes del análisis. La búsqueda adicional funciona aunque «Más pares» esté desactivado. Comprueba hasta dos tomas consecutivas a la vez, separadas por un máximo de 0,22 s, con una figura principal clara, posición y aspecto compatibles. Permite personas muy pequeñas al fondo. Evita grupos de tamaño parecido. Si un ojo parece cerrado y la otra foto muestra ambos abiertos, ofrece una comparación en **Revisar**. Un gesto, la sombra o un guiño también pueden provocar esta sugerencia.
 
 Ambas fotos se incluyen por defecto. Comprueba los nombres sobre las fotos. Si prefieres la de la izquierda pulsa **1**, si quieres ambas pulsa **2** y para quedarte con la derecha pulsa **3**. Las alertas no prueban que el corredor estuviera parpadeando. Para ver este cambio hay que analizar la carpeta de nuevo.
+
+## Cuatro pestañas
+
+**Todas** contiene el inventario. **Revisar** incluye las sugerencias y decisiones pendientes. **Apartadas** reúne las exclusiones manuales y automáticas, con la opción **Recuperar foto**. **Errores** reúne las entradas que no se pudieron leer. Cada pestaña muestra su cantidad. El motivo aparece al seleccionar una foto y los datos técnicos están en **Ver registro técnico**.
+
+**Para exportar** cuenta todas las fotos conservadas y pendientes de revisión, independientemente de la pestaña visible. Las apartadas y las que tienen errores no se copian.
 
 ## Pasos
 
@@ -25,7 +31,7 @@ Ambas fotos se incluyen por defecto. Comprueba los nombres sobre las fotos. Si p
 
 La detección de similitud compara regiones de personas en una ventana temporal corta. Las propuestas son experimentales. Cambios de encuadre, camisetas iguales y oclusiones pueden causar errores. Comprueba los descartes antes de aprobar. No hay reconocimiento de identidad entre pasadas. Los parpadeos propuestos solo se muestran para revisión y se incluyen en la copia hasta completar la validación independiente.
 
-Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-006-2 --workpath build/seleccion-006-2 packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
+Para ejecutar desde el entorno local ya preparado, usa `uv run --no-sync picframe-gui`. Para compilar en otra carpeta sin reemplazar la app previa, usa `.venv/bin/python -m PyInstaller --distpath dist/seleccion-006-3 --workpath build/seleccion-006-3 packaging/raceframe.spec`. La compilación requiere las herramientas, pesos y recursos locales del proyecto.
 
 ## Revisión individual
 

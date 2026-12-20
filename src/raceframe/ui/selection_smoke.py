@@ -50,18 +50,24 @@ def run_smoke(report_path):
         left.change("revisar", "Posible parpadeo")
         window.loaded(window.batch)
         app.processEvents()
+        assert window.filters.count() == 4 and window.filters.tabText(1) == "Revisar (1)"
         assert window.only_left.isVisible()
         window.only_left.click()
         assert left.status == "conservar" and right.status == "apartar"
         window.undo_button.click()
         assert left.status == "revisar" and right.status == "conservar"
         window.actions["P"].click()
-        window.filters.setCurrentIndex(6)
+        window.filters.setCurrentIndex(0)
         window.actions["X"].click()
         window.undo_button.click()
         assert not window.batch.counts["apartar"]
         window.actions["X"].click()
-        window.actions["P"].click()
+        window.filters.setCurrentIndex(2)
+        assert window.filters.tabText(2) == "Apartadas (1)"
+        window.recover.click()
+        assert window.filters.tabText(2) == "Apartadas (0)"
+        window.undo_button.click()
+        assert window.filters.tabText(2) == "Apartadas (1)"
         window.accept_batch.click()
         dest, ok = export(window.batch, root)
         assert ok and len(list(dest.glob("*.jpg"))) == 1

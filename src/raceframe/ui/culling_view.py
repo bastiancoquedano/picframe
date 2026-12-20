@@ -8,7 +8,6 @@ from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QIcon, QImageReader, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QDialog,
     QFileDialog,
     QHBoxLayout,
@@ -19,6 +18,7 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
+    QTabBar,
     QVBoxLayout,
     QWidget,
 )
@@ -61,7 +61,7 @@ class CullingDialog(QDialog):
         self.icons = set()
         self.last_choice = None
         self.exported_revision = None
-        self.setWindowTitle("Picframe Selección · Carrera 006.2")
+        self.setWindowTitle("Picframe Selección · Carrera 006.3")
         self.resize(1120, 780)
         self.source = (
             Path(parent.source_edit.text()) if parent and parent.source_edit.text() else None
@@ -118,24 +118,29 @@ class CullingDialog(QDialog):
         self.ticker = QTimer(self)
         self.ticker.setInterval(500)
         self.ticker.timeout.connect(self.update_timing)
+        filter_bar = QHBoxLayout()
+        layout.addLayout(filter_bar)
+        self.filters = QTabBar()
+        self.filters.setDrawBase(False)
+        self.filters.setExpanding(False)
+        self.filters.setStyleSheet("""
+            QTabBar::tab {padding:7px 15px; margin-right:4px; border-radius:6px;}
+            QTabBar::tab:selected {background:#156d63; color:white; font-weight:600;}
+            QTabBar::tab:!selected:hover {background:rgba(110,130,145,0.18);}
+        """)
+        for name, status in (
+            ("Todas", None),
+            ("Revisar", "revisar"),
+            ("Apartadas", "apartar"),
+            ("Errores", "error"),
+        ):
+            i = self.filters.addTab(f"{name} (0)")
+            self.filters.setTabData(i, (name, status))
+        self.filters.currentChanged.connect(self.refresh)
+        filter_bar.addWidget(self.filters)
+        filter_bar.addStretch()
         self.summary = QLabel()
-        layout.addWidget(self.summary)
-        self.filters = QComboBox()
-        self.filters.addItems(
-            [
-                "Apartadas",
-                "Casi idénticas",
-                "Parpadeos",
-                "Revisar",
-                "Conservadas",
-                "Errores",
-                "Todas",
-                "Pares sugeridos",
-                "Copias exactas",
-            ]
-        )
-        self.filters.currentIndexChanged.connect(self.refresh)
-        layout.addWidget(self.filters)
+        filter_bar.addWidget(self.summary)
         body = QHBoxLayout()
         layout.addLayout(body, 1)
         self.listing = QListWidget()
@@ -301,6 +306,8 @@ class CullingDialog(QDialog):
         self.batch = None
         self.last_choice = None
         self.summary.clear()
+        self.update_counts()
+        self.filters.setCurrentIndex(0)
         self.timing.clear()
         self.info.setText(
             "Pulsa Analizar fotos. Las sugerencias se incluyen hasta que decidas apartarlas."
@@ -379,62 +386,47 @@ class CullingDialog(QDialog):
         self.exported_revision = None
         self.batch = batch
         self.index = {r.name: r for r in batch.rows}
-        if batch.stats:
-            stats = batch.stats
-            self.timing.setText(
-                self.timing.text()
-                + f"   ·   {stats['temporal']} con vecinas   ·   {stats['pairs']} pares"
-                + f"   ·   {stats['vision']} con Vision"
-            )
-        self.info.setText(
-            (" · ".join(batch.warnings) or "Análisis completo")
-            if batch.complete
-            else "Análisis cancelado. Lote incompleto."
-        )
-        if batch.complete and batch.rows and not batch.counts["revisar"]:
-            self.info.setText("Sin fotos para revisar. " + self.info.text())
+        c = batch.counts
+        if not batch.complete:
+            self.info.setText("Análisis cancelado. Lote incompleto.")
+        elif not batch.rows:
+            self.info.setText("No se encontraron fotos JPG o JPEG.")
+        elif c["revisar"]:
+            self.info.setText("Las fotos de Revisar se incluyen hasta que decidas apartarlas.")
+        elif c["apartar"]:
+            self.info.setText("Comprueba las apartadas antes de aprobar. Puedes recuperarlas.")
+        elif c["error"]:
+            self.info.setText("Comprueba los archivos que no se pudieron leer.")
+        else:
+            self.info.setText("Todas las fotos están incluidas.")
         self.filters.setCurrentIndex(
-            3 if batch.counts["revisar"] else (0 if batch.counts["apartar"] else 6)
+            1 if c["revisar"] else 2 if c["apartar"] else 3 if c["error"] else 0
         )
         self.refresh()
+
+    def update_counts(self):
+        counts = self.batch.counts if self.batch else {}
+        for i in range(self.filters.count()):
+            name, status = self.filters.tabData(i)
+            count = len(self.batch.rows) if self.batch and not status else counts.get(status, 0)
+            self.filters.setTabText(i, f"{name} ({count})")
+        if self.batch and self.batch.complete:
+            self.summary.setText(f"Para exportar · {counts['conservar'] + counts['revisar']}")
+        else:
+            self.summary.clear()
 
     def refresh(self, *_args, position=0):
         if not self.batch:
             return
-        c = self.batch.counts
-        self.summary.setText(
-            f"{len(self.batch.rows)} fotos   ·   "
-            f"{c['conservar'] + c['revisar']} incluidas ({c['revisar']} para revisar)   ·   "
-            f"{c['apartar']} apartadas   ·   "
-            f"{c['error']} errores   ·   "
-            f"{c['pendiente']} pendientes"
-        )
+        self.update_counts()
         f = self.filters.currentIndex()
-        self.visible = [
-            r
-            for r in self.batch.rows
-            if (
-                r.status == "apartar",
-                r.status == "apartar" and r.reason == "similar",
-                r.reason == "parpadeo"
-                or (
-                    r.status == "revisar"
-                    and "candidate" in r.evidence
-                    and r.evidence.get("kind") != "pair"
-                ),
-                r.status == "revisar",
-                r.status == "conservar",
-                r.status == "error",
-                True,
-                r.status == "revisar" and r.evidence.get("kind") == "pair",
-                r.status == "apartar" and r.reason == "exacta",
-            )[f]
-        ]
+        _, status = self.filters.tabData(f)
+        self.visible = [r for r in self.batch.rows if not status or r.status == status]
         if (
-            f == 6
+            f == 0
             and self.listing.count() == len(self.visible)
             and getattr(self, "listed_batch", None) == id(self.batch)
-            and getattr(self, "listed_filter", None) == 6
+            and getattr(self, "listed_filter", None) == 0
         ):
             self.listing.setCurrentRow(min(position, len(self.visible) - 1))
             self.compare()
@@ -496,9 +488,12 @@ class CullingDialog(QDialog):
             message = f"{row.status.upper()} · {reason}"
             if other:
                 message += "\nElige qué fotos conservar: 1 izquierda · 2 ambas · 3 derecha"
-            if row.people:
-                message += f"\nPersonas detectadas: {len(row.people)}"
             if self.audit.isChecked():
+                message += "\n" + json.dumps(
+                    {"análisis": self.batch.stats, "avisos": self.batch.warnings},
+                    ensure_ascii=False,
+                    indent=2,
+                )
                 message += "\n" + json.dumps(
                     {k: v for k, v in vars(row).items() if k != "item"},
                     ensure_ascii=False,

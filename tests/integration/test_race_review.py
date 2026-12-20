@@ -76,7 +76,7 @@ def test_undo_with_dependent(qtbot, tmp_path):
     w = CullingDialog()
     qtbot.addWidget(w)
     w.loaded(batch)
-    w.filters.setCurrentIndex(6)
+    w.filters.setCurrentIndex(0)
     w.choose("apartar")
     assert b.status == "revisar"
     w.undo_button.click()

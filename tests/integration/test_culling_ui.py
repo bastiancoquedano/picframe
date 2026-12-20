@@ -82,7 +82,7 @@ def test_review_493(qtbot, tmp_path):
     assert d.selected() is b.rows[2]
     d.accept_batch.click()
     assert d.copy.isEnabled()
-    d.filters.setCurrentIndex(0)
+    d.filters.setCurrentIndex(2)
     d.recover.click()
     assert not d.copy.isEnabled() and b.counts["apartar"] == 0
 
@@ -111,3 +111,32 @@ def test_standalone_selection(qtbot, tmp_path, monkeypatch):
     assert d.listing.count() == 3 and d.actions["P"].isEnabled()
     d.actions["P"].click()
     assert d.listing.count() == 3 and d.selected() is d.batch.rows[1]
+
+
+def test_four_filters(qtbot, tmp_path):
+    w = CullingDialog()
+    qtbot.addWidget(w)
+    rows = [Row(str(i), people=[{}]) for i in range(5)]
+    rows[1].change("revisar", "Posible parpadeo")
+    rows[2].reject(rows[0], "similar")
+    rows[3].change("apartar", "Manual")
+    rows[3].manual_exclusion = True
+    rows[4].change("error", "JPEG ilegible")
+    w.loaded(Batch(tmp_path, rows, True))
+
+    def labels():
+        return [w.filters.tabText(i) for i in range(w.filters.count())]
+
+    assert labels() == ["Todas (5)", "Revisar (1)", "Apartadas (2)", "Errores (1)"]
+    assert w.visible == [rows[1]]
+    w.filters.setCurrentIndex(2)
+    assert w.visible == rows[2:4]
+    w.recover.click()
+    assert w.visible == [rows[3]] and labels()[2] == "Apartadas (1)"
+    assert "3" in w.summary.text()
+    w.undo_button.click()
+    assert labels()[2] == "Apartadas (2)"
+    w.filters.setCurrentIndex(3)
+    assert w.visible == [rows[4]]
+    w.filters.setCurrentIndex(0)
+    assert w.visible == rows
