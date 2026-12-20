@@ -1,0 +1,1 @@
+Ejecutar la suite en Qt offscreen. Ensayar con carpetas temporales, JPEG inválidos, dos tandas, colisiones, cancelación, reanudación, enlaces, medios no permitidos y nuevo proceso. Verificar la app de prueba con --bundle-smoke.

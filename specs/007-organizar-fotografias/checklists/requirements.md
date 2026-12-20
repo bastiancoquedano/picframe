@@ -1,0 +1,1 @@
+- [x] Alcance, controles, historias y decisiones acordados.
